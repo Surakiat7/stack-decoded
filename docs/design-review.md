@@ -98,3 +98,13 @@ Scale applied everywhere: 44px controls (buttons, toggles, selects, inputs),
 headings than below, prose at 68ch. Every lab now renders through one
 `LabShell`, so the three lab types share header, settings row, frames,
 controls, explanation-and-code layout and the text table.
+
+## Third pass: developer dark (2026-12-22)
+
+The second pass changed structure but barely changed the look, and the owner
+said so. Three directions were offered (developer dark, bolder paper, bright
+edu); the owner picked **developer dark**. Changes that are visible: whole site
+on a dark surface, 700-weight display headings up to 3.75rem, bright green
+primary actions, dark syntax theme, labs inside an editor-style window, course
+cards with identity colours and progress bars, and a search button with `/` and
+Ctrl/⌘+K shortcuts. Contrast re-checked by formula and by axe on the e2e pages.

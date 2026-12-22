@@ -2,7 +2,7 @@
 export function Logo({ className = 'size-6' }: { className?: string }) {
   return (
     <svg viewBox="0 0 36 36" aria-hidden="true" className={className}>
-      <path d="m3 7 15 7 15-7M3 15l15 7 15-7M3 23l15 7 15-7" stroke="#07513C" strokeWidth="3.4" fill="none" strokeLinejoin="round" />
+      <path d="m3 7 15 7 15-7M3 15l15 7 15-7M3 23l15 7 15-7" stroke="#3DDC97" strokeWidth="3.4" fill="none" strokeLinejoin="round" />
     </svg>
   )
 }

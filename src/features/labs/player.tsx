@@ -121,20 +121,32 @@ export function LabShell({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className={cn('lab', full ? 'py-10 lg:py-14' : 'my-8 rounded-xl border border-border p-4 sm:p-6 max-md:-mx-4 max-md:rounded-none max-md:border-x-0')}
+      className={cn('lab', full ? 'py-10 lg:py-14' : 'my-8 max-md:-mx-4')}
     >
-      <div className={cn(full && 'mx-auto max-w-page px-4 sm:px-6 lg:px-8')}>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="max-w-prose">
-            <Title id={`${id}-title`} className={full ? 'text-display' : 'text-title'}>
-              {title}
-            </Title>
-            {lead && <p className="text-lead mt-3">{lead}</p>}
-          </div>
-          <Badge variant="outline" className="h-7 gap-1.5 rounded-full border-lab-amber/60 px-3 text-[0.8125rem] font-normal text-lab-amber">
+      <div className={cn(full ? 'mx-auto max-w-page px-4 sm:px-6 lg:px-8' : '')}>
+       <div className={cn('overflow-hidden border bg-background', full ? 'rounded-xl' : 'rounded-xl max-md:rounded-none max-md:border-x-0')}>
+        {/* Editor-style title bar: which lab, and that it is a simulation. */}
+        <div className="flex min-h-11 items-center gap-3 border-b bg-card px-4">
+          <span aria-hidden className="flex gap-1.5">
+            <span className="size-2.5 rounded-full bg-[#3a3f46]" />
+            <span className="size-2.5 rounded-full bg-[#3a3f46]" />
+            <span className="size-2.5 rounded-full bg-[#3a3f46]" />
+          </span>
+          <span className="min-w-0 flex-1 truncate font-mono text-[0.8125rem] text-muted-foreground">lab/{id}</span>
+          <Badge variant="outline" className="h-7 shrink-0 gap-1.5 rounded-full border-lab-amber/50 px-3 text-[0.8125rem] font-normal text-lab-amber">
             <FlaskConical aria-hidden className="size-3.5" />
-            {badge}
+            <span className="max-sm:sr-only">{badge}</span>
+            <span className="sm:hidden" aria-hidden>
+              {T.lab_sim_badge()}
+            </span>
           </Badge>
+        </div>
+        <div className="p-4 sm:p-6">
+        <div className="max-w-prose">
+          <Title id={`${id}-title`} className={full ? 'text-display' : 'text-title'}>
+            {title}
+          </Title>
+          {lead && <p className="text-lead mt-3">{lead}</p>}
         </div>
 
         <div role="group" aria-label={T.lab_input()} className="mt-6 flex flex-wrap items-center gap-3">
@@ -222,6 +234,8 @@ export function LabShell({
             )}
           </div>
         )}
+        </div>
+       </div>
       </div>
     </section>
   )

@@ -69,7 +69,7 @@ function TrackPage() {
           )}
         </PageHeader>
         {track.mascot && (
-          <div className="shrink-0 rounded-xl bg-mint p-6 md:w-64">
+          <div className="shrink-0 rounded-xl border bg-card p-6 md:w-64" style={{ background: 'color-mix(in srgb, var(--track-rust) 10%, var(--card))' }}>
             <CrabMascot className="mx-auto w-40" title={lang === 'th' ? 'ปูเสฉวนแบกแล็ปท็อป มาสคอตของเล่ม Rust' : 'A hermit crab carrying a laptop, the Rust book mascot'} />
           </div>
         )}

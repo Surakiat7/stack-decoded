@@ -8,82 +8,79 @@
 @import '@fontsource/ibm-plex-sans-thai/latin-500.css';
 @import '@fontsource/ibm-plex-sans-thai/thai-600.css';
 @import '@fontsource/ibm-plex-sans-thai/latin-600.css';
+@import '@fontsource/ibm-plex-sans-thai/thai-700.css';
+@import '@fontsource/ibm-plex-sans-thai/latin-700.css';
 @import '@fontsource/ibm-plex-mono/latin-400.css';
 @import '@fontsource/ibm-plex-mono/latin-500.css';
 
-@custom-variant dark (&:is(.lab *, .lab));
+@custom-variant dark (&:is(*));
 
 /* ------------------------------------------------------------------ tokens
    See DESIGN.md. Paper = reading surface; .lab = the dark bench. Every
    component reads these variables, so a shadcn control inside .lab turns
    dark without extra classes. */
+/* Developer dark: one dark surface for reading, the lab is a slightly deeper
+   well inside it. Every component reads these variables (see DESIGN.md). */
 :root {
   --radius: 0.5rem;
 
-  --background: #fafaf6;
-  --foreground: #142d24;
-  --card: #ffffff;
-  --card-foreground: #142d24;
-  --popover: #ffffff;
-  --popover-foreground: #142d24;
-  --primary: #07513c;
-  --primary-foreground: #ffffff;
-  --secondary: #eef0e8;
-  --secondary-foreground: #142d24;
-  --muted: #f1f1ea;
-  --muted-foreground: #586960;
-  --accent: #e3efe8;
-  --accent-foreground: #142d24;
-  --destructive: #a1261b;
-  --border: #dcdfd5; /* decoration only */
-  --input: #808b85; /* meaningful borders, 3.4:1 */
-  --ring: #1b6fd1;
+  --background: #0b0c0e;
+  --foreground: #e6e8eb; /* 15.9:1 */
+  --card: #121418;
+  --card-foreground: #e6e8eb;
+  --popover: #16181d;
+  --popover-foreground: #e6e8eb;
+  --primary: #3ddc97; /* 11:1, action colour */
+  --primary-foreground: #04130c;
+  --secondary: #1a1d22;
+  --secondary-foreground: #e6e8eb;
+  --muted: #16181c;
+  --muted-foreground: #9aa3ad; /* 7.7:1 */
+  --accent: #15261f;
+  --accent-foreground: #e6e8eb;
+  --destructive: #ff7b72;
+  --border: #23262c; /* decoration only */
+  --input: #636b75; /* meaningful borders, 3.6:1 */
+  --ring: #75bcff;
 
-  --subtle: #3c5047; /* secondary text, 8.3:1 */
-  --success: #07513c;
-  --success-soft: #e3efe8;
-  --warning: #8a4b00;
-  --warning-soft: #fbf0df;
-  --destructive-soft: #fbe9e6;
-  --info-soft: #e8f2fd;
-  --mint: #cdeadb;
-  --diff-add: #e9f6ee;
-  --diff-del: #fcecea;
-  --line-number: #5f6b65;
+  --subtle: #c4cad3; /* secondary text, 11.9:1 */
+  --success: #3ddc97;
+  --success-soft: #11261d;
+  --warning: #f2b36d;
+  --warning-soft: #261c11;
+  --destructive-soft: #2a1517;
+  --info-soft: #0f1f2e;
+  --mint: #15261f;
+  --diff-add: #10241a;
+  --diff-del: #2a1517;
+  --line-number: #858d97; /* 5.5:1 on card */
+  --heading: #f5f6f7;
 
-  /* lab accents, defined globally so SVG can read them anywhere */
+  /* track identity colours */
+  --track-rust: #f5874f;
+  --track-nestjs: #f2547a;
+  --track-go: #3fc5e8;
+  --track-csharp: #b28cf0;
+  --track-fastapi: #2fc4a8;
+  --track-postgresql: #6aa7f0;
+
   --lab-blue: #75bcff;
   --lab-amber: #efbf88;
   --lab-green: #8cdfbd;
   --lab-red: #ffb4a8;
+  color-scheme: dark;
 }
 
+/* The lab: a deeper well with its own card tone; same tokens otherwise. */
 .lab {
-  --background: #090b0d;
-  --foreground: #edeff2;
-  --card: #101317;
-  --card-foreground: #edeff2;
+  --background: #07080a;
+  --card: #0e1013;
   --popover: #15181c;
-  --popover-foreground: #edeff2;
-  --primary: #e7f2ff;
-  --primary-foreground: #102235;
-  --secondary: #1d2126;
-  --secondary-foreground: #edeff2;
-  --muted: #15181c;
-  --muted-foreground: #a9b0b9;
-  --accent: #1a2a3a;
-  --accent-foreground: #edeff2;
-  --destructive: #ffb4a8;
-  --border: #2c3036; /* decoration only */
-  --input: #6b737d; /* meaningful lines, 4.1:1 */
-  --ring: #75bcff;
-  --subtle: #ced3db;
+  --muted: #121418;
+  --border: #23262c;
   --line-number: #8a94a0;
-  --success: #8cdfbd;
-  --warning: #efbf88;
   background: var(--background);
   color: var(--foreground);
-  color-scheme: dark;
 }
 
 @theme inline {
@@ -116,6 +113,13 @@
   --color-destructive-soft: var(--destructive-soft);
   --color-info-soft: var(--info-soft);
   --color-mint: var(--mint);
+  --color-heading: var(--heading);
+  --color-track-rust: var(--track-rust);
+  --color-track-nestjs: var(--track-nestjs);
+  --color-track-go: var(--track-go);
+  --color-track-csharp: var(--track-csharp);
+  --color-track-fastapi: var(--track-fastapi);
+  --color-track-postgresql: var(--track-postgresql);
   --color-lab-blue: var(--lab-blue);
   --color-lab-amber: var(--lab-amber);
   --color-lab-green: var(--lab-green);
@@ -131,23 +135,26 @@
 
 /* ------------------------------------------------------------------ type roles */
 @utility text-display {
-  font-size: clamp(2rem, 1.5rem + 1.8vw, 2.75rem);
-  line-height: 1.25;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.25rem, 1.35rem + 3vw, 3.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--heading);
   text-wrap: balance;
 }
 @utility text-title {
-  font-size: 1.5rem;
-  line-height: 1.4;
+  font-size: 1.625rem;
+  line-height: 1.35;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  color: var(--heading);
   text-wrap: balance;
 }
 @utility text-heading {
   font-size: 1.125rem;
   line-height: 1.5;
   font-weight: 600;
+  color: var(--heading);
 }
 @utility text-lead {
   font-size: 1.0625em;
@@ -191,8 +198,20 @@
     }
   }
   ::selection {
-    background: var(--mint);
-    color: #142d24;
+    background: #1f4d3a;
+    color: #ffffff;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2c3036;
+    border-radius: 999px;
+    border: 2px solid var(--background);
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -288,6 +307,9 @@
     font-weight: 600;
     border-bottom-color: var(--input);
   }
+  .prose h3 {
+    color: var(--heading);
+  }
   .prose a.term {
     color: inherit;
     text-decoration: underline dotted var(--primary);
@@ -341,15 +363,13 @@
     font-style: normal;
     user-select: none;
   }
-  .code-lines .ln.is-active {
-    background: var(--info-soft);
-  }
-  .lab .code-lines .ln {
+  .code-lines .ln {
     color: #d5dae0;
   }
-  .lab .code-lines .ln.is-active {
+  .code-lines .ln.is-active {
     background: #14212f;
     color: #c4e3ff;
+    box-shadow: inset 2px 0 0 0 transparent;
   }
   @media (max-width: 640px) {
     .code-lines {

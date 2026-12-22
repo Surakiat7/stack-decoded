@@ -5,25 +5,30 @@ One system for every page. Tokens live in `src/styles/app.css`; components in
 
 ## World
 
-An engineering manual open on a desk (warm paper, near-black green ink, one
-deep-green action colour) next to a dark bench where experiments run (near-black,
-thin lines, blue only for the data that is changing). Modes: lessons are **Read**,
-labs and review are **Operate** — precision and restraint over decoration.
+Developer dark, chosen by the owner on 2026-12-22 over the earlier warm-paper
+look: one near-black reading surface, crisp near-white type, a bright green for
+actions, blue reserved for the data that is changing inside labs. Labs sit in an
+editor-style window (title bar, file path, simulation badge). Each course keeps
+one identity colour (cards, progress bars, track pages). Modes: lessons are
+**Read**, labs and review are **Operate**.
 
 ## Tokens
 
-| Role | Paper (light) | Lab (dark, `.lab` scope) |
+| Role | Value | Contrast |
 |---|---|---|
-| `background` | #FAFAF6 | #090B0D |
-| `foreground` | #142D24 | #EDEFF2 |
-| `card` (raised surface) | #FFFFFF | #101317 |
-| `muted` / `muted-foreground` | #F1F1EA / #586960 | #15181C / #A9B0B9 |
-| `primary` / `primary-foreground` | #07513C / #FFFFFF | #E7F2FF / #102235 |
-| `accent` (selected, hover) | #E3EFE8 | #1A2A3A |
-| `border` (decorative) | #DCDFD5 | #2C3036 |
-| `input` (meaningful borders, ≥3:1) | #808B85 | #6B737D |
-| `ring` (focus) | #1B6FD1 | #75BCFF |
-| `success` / `warning` / `destructive` | #07513C / #8A4B00 / #A1261B | #8CDFBD / #EFBF88 / #FFB4A8 |
+| `background` / `card` / `popover` | #0B0C0E / #121418 / #16181D | — |
+| `foreground` · `heading` | #E6E8EB · #F5F6F7 | 15.9:1 |
+| `subtle` (secondary text) | #C4CAD3 | 11.9:1 |
+| `muted-foreground` (meta) | #9AA3AD | 7.7:1 |
+| `primary` / `primary-foreground` | #3DDC97 / #04130C | 11.1:1 / 10.8:1 |
+| `border` (decoration) / `input` (meaningful) | #23262C / #636B75 | 1.3:1 / 3.6:1 |
+| `ring` · lab blue | #75BCFF | 9.7:1 |
+| `warning` / `destructive` | #F2B36D / #FF7B72 | 10.7:1 / 7.8:1 |
+| Lab well (`.lab`) | background #07080A, card #0E1013 | — |
+| Tracks | Rust #F5874F · NestJS #F2547A · Go #3FC5E8 · C# #B28CF0 · FastAPI #2FC4A8 · PostgreSQL #6AA7F0 | — |
+
+Code uses Shiki `github-dark-default`; any token colour under 4.6:1 on a code
+surface is lightened at build time.
 
 ## Scale
 
@@ -39,8 +44,8 @@ IBM Plex Sans Thai for all text; IBM Plex Mono only for code, line numbers and s
 
 | Role | Size / line height | Weight |
 |---|---|---|
-| `text-display` (page h1) | clamp(2rem → 2.75rem) / 1.25, −0.02em | 600 |
-| `text-title` (section h2) | 1.5rem / 1.4, −0.01em | 600 |
+| `text-display` (page h1) | clamp(2.25rem → 3.75rem) / 1.15, −0.03em | 700 |
+| `text-title` (section h2) | 1.625rem / 1.35, −0.015em | 600 |
 | `text-heading` (h3) | 1.125rem / 1.5 | 600 |
 | body | 17px / 1.8 (18px from 1024px) | 400 |
 | `text-meta` | 0.875rem / 1.6, muted-foreground | 400 |
@@ -53,5 +58,5 @@ IBM Plex Sans Thai for all text; IBM Plex Mono only for code, line numbers and s
 - No one-sided colour bars on boxes: callouts and highlights use a full border plus tint and a leading icon/label.
 - Icons from lucide-react only; no Unicode glyphs or emoji as icons.
 - Monospace only for code, data and measurement, never as a “technical” costume.
-- No equal-size card grids as page structure; lists are rows with rules.
+- Course cards are the one card grid (chosen by the owner); other lists are rows with rules.
 - Sequence numbers only where order matters (lesson steps, lab steps).

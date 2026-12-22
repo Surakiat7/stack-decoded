@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
-import { Link, Outlet, createFileRoute, notFound, useRouter, useRouterState } from '@tanstack/react-router'
-import { Menu, TriangleAlert, WifiOff } from 'lucide-react'
+import { Link, Outlet, createFileRoute, notFound, useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
+import { Menu, Search, TriangleAlert, WifiOff } from 'lucide-react'
 import { Logo } from '~/components/brand'
 import { segmentedItem, segmentedRoot } from '~/components/segmented'
 import { Button } from '@/components/ui/button'
@@ -43,9 +43,11 @@ function NavLinks({ vertical = false }: { vertical?: boolean }) {
       <Link to="/$lang/saved" params={{ lang }} className={cls}>
         {T.nav_saved()}
       </Link>
-      <Link to="/$lang/search" params={{ lang }} className={cls}>
-        {T.nav_search()}
-      </Link>
+      {vertical && (
+        <Link to="/$lang/search" params={{ lang }} className={cls}>
+          {T.nav_search()}
+        </Link>
+      )}
     </>
   )
 }
@@ -72,6 +74,7 @@ function LangLayout() {
           <nav aria-label={T.nav_menu()} className="hidden items-center gap-1 lg:flex">
             <NavLinks />
           </nav>
+          <SearchButton />
           <LangSwitch />
           <Button variant="ghost" size="icon" className="lg:hidden" aria-label={T.nav_menu()} {...menu.triggerProps}>
             <Menu />
@@ -160,5 +163,35 @@ function StatusBanners() {
         </p>
       )}
     </div>
+  )
+}
+
+/** Opens search; "/" or Ctrl/⌘+K from anywhere outside a text field. */
+function SearchButton() {
+  const T = useT()
+  const lang = useLang()
+  const navigate = useNavigate()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest('input, textarea, select, [contenteditable="true"]')
+      if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault()
+        navigate({ to: '/$lang/search', params: { lang } })
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lang, navigate])
+  return (
+    <Link
+      to="/$lang/search"
+      params={{ lang }}
+      aria-label={T.nav_search()}
+      className="inline-flex h-11 items-center gap-2 rounded-lg border border-input bg-card px-3 text-[0.9375rem] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground max-sm:w-11 max-sm:justify-center max-sm:px-0"
+    >
+      <Search aria-hidden className="size-4" />
+      <span className="hidden sm:inline">{T.nav_search()}</span>
+      <kbd className="hidden rounded border border-border bg-background px-1.5 font-mono text-[0.75rem] leading-5 text-muted-foreground lg:inline">/</kbd>
+    </Link>
   )
 }

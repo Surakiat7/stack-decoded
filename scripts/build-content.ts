@@ -67,13 +67,14 @@ function parseWith<T>(schema: z.ZodType<T>, value: unknown, where: string): T | 
 
 const SHIKI_LANGS = ['rust', 'typescript', 'go', 'csharp', 'python', 'sql', 'shellscript', 'powershell', 'json', 'http', 'toml', 'text'] as const
 const LANG_ALIAS: Record<string, string> = { ts: 'typescript', sh: 'shellscript', bash: 'shellscript', shell: 'shellscript', ps: 'powershell', py: 'python', cs: 'csharp', txt: 'text', plain: 'text' }
-const highlighter = await createHighlighter({ themes: ['github-light'], langs: SHIKI_LANGS.filter((l) => l !== 'text') })
+const CODE_THEME = 'github-dark-default'
+const highlighter = await createHighlighter({ themes: [CODE_THEME], langs: SHIKI_LANGS.filter((l) => l !== 'text') })
 
 const escapeHtml = (s: string) => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
 
-// Some github-light token colours (e.g. #E36209) fall under 4.5:1 on white or on
-// the diff's add/remove tints. Darken each colour until it passes on all of them.
-const CODE_BACKGROUNDS = ['#ffffff', '#e9f6ee', '#fcecea', '#e8f2fd', '#fafaf6']
+// Some theme token colours fall under 4.5:1 on the code surfaces (card, diff
+// tints, active line). Lighten each colour toward white until it passes on all.
+const CODE_BACKGROUNDS = ['#121418', '#0e1013', '#10241a', '#2a1517', '#14212f', '#16181c']
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
@@ -90,7 +91,7 @@ function readable(color: string) {
   if (out) return out
   out = hex
   for (let step = 0; step < 40 && CODE_BACKGROUNDS.some((bg) => contrast(out!, bg) < 4.6); step++) {
-    out = '#' + [1, 3, 5].map((i) => Math.round(parseInt(out!.slice(i, i + 2), 16) * 0.93).toString(16).padStart(2, '0')).join('')
+    out = '#' + [1, 3, 5].map((i) => Math.round(parseInt(out!.slice(i, i + 2), 16) + (255 - parseInt(out!.slice(i, i + 2), 16)) * 0.08).toString(16).padStart(2, '0')).join('')
   }
   accessibleColor.set(hex, out)
   return out
@@ -101,7 +102,7 @@ function highlightLines(code: string, language: string): string[] {
   if (lang === 'text' || !(SHIKI_LANGS as readonly string[]).includes(lang)) {
     return code.split('\n').map(escapeHtml)
   }
-  const { tokens } = highlighter.codeToTokens(code, { lang: lang as never, theme: 'github-light' })
+  const { tokens } = highlighter.codeToTokens(code, { lang: lang as never, theme: CODE_THEME })
   return tokens.map((line) =>
     line
       .map((t) => {
