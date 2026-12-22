@@ -1,0 +1,116 @@
+[
+  {
+    "id": "rust",
+    "order": 1,
+    "name": { "th": "Rust + Axum", "en": "Rust + Axum" },
+    "tagline": {
+      "th": "เข้าใจว่าใครเป็นเจ้าของข้อมูล ก่อนที่คอมไพเลอร์จะบอกว่าผิด",
+      "en": "Know who owns the data before the compiler has to tell you."
+    },
+    "project": {
+      "th": "Task API บน Axum ที่เริ่มจากหน่วยความจำ แล้วย้ายไป PostgreSQL พร้อมเทสต์การกดรับงานพร้อมกัน",
+      "en": "A Task API on Axum: in-memory first, then PostgreSQL, with tests for concurrent claims."
+    },
+    "roadmap": {
+      "101": { "th": "ติดตั้งเครื่องมือ อ่าน error ของคอมไพเลอร์ ownership และ borrowing", "en": "Tooling, reading compiler errors, ownership, and borrowing" },
+      "201": { "th": "Result, JSON, HTTP ด้วย Axum, state ที่แชร์ระหว่างคำขอ และเทสต์", "en": "Result, JSON, HTTP with Axum, shared state across requests, and tests" },
+      "301": { "th": "lifetime ใน async, connection pool, การแข่งกันเขียน และไล่ trace", "en": "Lifetimes across async, connection pools, write races, and traces" }
+    },
+    "mascot": true
+  },
+  {
+    "id": "nestjs",
+    "order": 2,
+    "name": { "th": "TypeScript + NestJS", "en": "TypeScript + NestJS" },
+    "tagline": {
+      "th": "ชนิดข้อมูลตอนเขียนโค้ดไม่ได้ตรวจข้อมูลที่ส่งมาจริง",
+      "en": "Compile-time types don't check the data that actually arrives."
+    },
+    "project": {
+      "th": "Task API บน NestJS ที่ตรวจ body ตามสัญญา แยกสิทธิ์ตามเจ้าของงาน และนับจำนวนคิวรีจริง",
+      "en": "A NestJS Task API that validates bodies against the contract, scopes access by owner, and counts real queries."
+    },
+    "roadmap": {
+      "101": { "th": "strict TypeScript, narrowing, modules และ dependency injection", "en": "Strict TypeScript, narrowing, modules, and dependency injection" },
+      "201": { "th": "DTO กับ ValidationPipe, guard, การแปลง error และเทสต์ครบเส้นทาง", "en": "DTOs with ValidationPipe, guards, exception mapping, and end-to-end tests" },
+      "301": { "th": "transaction, N+1, การส่งซ้ำ และรีวิวงานข้ามทีม", "en": "Transactions, N+1, retries, and cross-team review" }
+    },
+    "mascot": false
+  },
+  {
+    "id": "go",
+    "order": 3,
+    "name": { "th": "Go", "en": "Go" },
+    "tagline": {
+      "th": "เมื่อผู้เรียกเลิกรอ งานที่เหลือควรหยุดตามไปด้วย",
+      "en": "When the caller stops waiting, the remaining work should stop too."
+    },
+    "project": {
+      "th": "Task API ด้วย net/http ที่ส่ง context ถึงชั้นฐานข้อมูล จำกัด worker และปิดบริการอย่างปลอดภัย",
+      "en": "A net/http Task API that carries context into the database layer, bounds workers, and shuts down cleanly."
+    },
+    "roadmap": {
+      "101": { "th": "go mod, struct, zero value, slice, map, error และ net/http", "en": "go mod, structs, zero values, slices, maps, errors, and net/http" },
+      "201": { "th": "JSON, context, database/sql และ table-driven tests", "en": "JSON, context, database/sql, and table-driven tests" },
+      "301": { "th": "goroutine, race detector, จำกัด worker และวิเคราะห์คิวค้าง", "en": "Goroutines, the race detector, worker limits, and queue backlogs" }
+    },
+    "mascot": false
+  },
+  {
+    "id": "csharp",
+    "order": 4,
+    "name": { "th": "C# + ASP.NET Core", "en": "C# + ASP.NET Core" },
+    "tagline": {
+      "th": "สองคนแก้แถวเดียวกัน ใครควรชนะ และระบบรู้ได้อย่างไร",
+      "en": "Two people edit the same row. Who should win, and how does the system know?"
+    },
+    "project": {
+      "th": "Task API ด้วย Minimal API และ EF Core ที่ตรวจเวอร์ชันแถวและส่ง Problem Details ตามมาตรฐาน",
+      "en": "A Minimal API + EF Core Task API with row versioning and standard Problem Details responses."
+    },
+    "roadmap": {
+      "101": { "th": ".NET SDK, nullable, record, Minimal API และอายุของ service", "en": ".NET SDK, nullable types, records, Minimal APIs, and service lifetimes" },
+      "201": { "th": "Problem Details, CancellationToken, EF Core migration และ integration tests", "en": "Problem Details, CancellationToken, EF Core migrations, and integration tests" },
+      "301": { "th": "projection, optimistic concurrency, retry และรีวิวการเขียนทับ", "en": "Projections, optimistic concurrency, retries, and lost-update reviews" }
+    },
+    "mascot": false
+  },
+  {
+    "id": "fastapi",
+    "order": 5,
+    "name": { "th": "Python + FastAPI", "en": "Python + FastAPI" },
+    "tagline": {
+      "th": "async def ไม่ได้แปลว่าเร็วขึ้นเอง ถ้าข้างในยังรอแบบบล็อก",
+      "en": "async def isn't faster by itself if something inside still blocks."
+    },
+    "project": {
+      "th": "Task API ด้วย FastAPI และ Pydantic ที่ส่งกลับเฉพาะฟิลด์ที่ตั้งใจ และทนต่องานเบื้องหลังล้มกลางทาง",
+      "en": "A FastAPI + Pydantic Task API that returns only intended fields and survives background jobs failing midway."
+    },
+    "roadmap": {
+      "101": { "th": "virtualenv, type hints, Pydantic, route และ response model", "en": "Virtual environments, type hints, Pydantic, routes, and response models" },
+      "201": { "th": "dependency, def กับ async def, transaction และ pytest", "en": "Dependencies, def vs async def, transactions, and pytest" },
+      "301": { "th": "timeout, คิวที่ทนการหยุดโปรแกรม, rollback และรีวิวงานซ้ำ", "en": "Timeouts, durable queues, rollback, and duplicate-job reviews" }
+    },
+    "mascot": false
+  },
+  {
+    "id": "postgresql",
+    "order": 6,
+    "name": { "th": "PostgreSQL", "en": "PostgreSQL" },
+    "tagline": {
+      "th": "ฐานข้อมูลคือที่สุดท้ายที่ความจริงต้องถูกต้อง",
+      "en": "The database is the last place the truth has to be right."
+    },
+    "project": {
+      "th": "ฐานข้อมูล Task Desk ที่มี constraint ป้องกันข้อมูลผิด index ที่วัดผลแล้ว และการรับงานที่ไม่เขียนทับกัน",
+      "en": "The Task Desk schema: constraints that reject bad data, measured indexes, and claims that never overwrite each other."
+    },
+    "roadmap": {
+      "101": { "th": "psql, ชนิดข้อมูล, NULL, constraint และ CRUD", "en": "psql, data types, NULL, constraints, and CRUD" },
+      "201": { "th": "JOIN, aggregate, index และ EXPLAIN", "en": "JOINs, aggregates, indexes, and EXPLAIN" },
+      "301": { "th": "isolation, lock, pagination และซ้อม restore", "en": "Isolation, locks, pagination, and restore drills" }
+    },
+    "mascot": false
+  }
+]

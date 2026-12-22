@@ -1,0 +1,23 @@
+{
+  "id": "borrowing",
+  "track": "rust",
+  "number": 6,
+  "level": 101,
+  "prerequisites": ["rust/ownership"],
+  "minutes": { "reading": 12, "practice": 15 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["shared-vs-mut", "fix-e0502", "option-not-panic"],
+  "examples": [
+    { "id": "basics-lib", "file": "examples/rust/task-desk-basics/src/lib.rs", "testId": "cargo-test-task-desk-basics" },
+    { "id": "e0502", "file": "examples/rust/task-desk-basics/compile-fail/E0502-push-while-borrowed.rs", "testId": "compile-fail-E0502" }
+  ],
+  "sources": [
+    { "sourceId": "rust-book-borrowing", "supports": ["references don't take ownership", "one &mut or any number of &", "references must always be valid"] },
+    { "sourceId": "rust-e0502", "supports": ["E0502: mutable borrow while immutably borrowed"] }
+  ],
+  "labId": "borrowing",
+  "reviewCaseId": "rust-clone-everywhere",
+  "quizId": "rust-borrowing-fix",
+  "needsLocalTools": false,
+  "status": "verified"
+}

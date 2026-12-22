@@ -1,0 +1,27 @@
+{
+  "id": "dto-validation-pipe",
+  "track": "nestjs",
+  "number": 5,
+  "level": 201,
+  "prerequisites": [],
+  "minutes": { "reading": 14, "practice": 20 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["types-vs-runtime", "configure-pipe", "count-scalars", "spot-skipped-validation"],
+  "examples": [
+    { "id": "dto", "file": "examples/nestjs/task-api/src/create-task.dto.ts", "testId": "nest-e2e" },
+    { "id": "pipes", "file": "examples/nestjs/task-api/src/validation.ts", "testId": "nest-e2e" },
+    { "id": "controller", "file": "examples/nestjs/task-api/src/tasks.controller.ts", "testId": "nest-e2e" },
+    { "id": "e2e", "file": "examples/nestjs/task-api/test/create-task.e2e.test.ts", "testId": "nest-e2e" }
+  ],
+  "sources": [
+    { "sourceId": "nest-validation", "supports": ["ValidationPipe options: whitelist, forbidNonWhitelisted, transform, errorHttpStatusCode", "validation needs a class (DTO) as the parameter type"] },
+    { "sourceId": "nest-pipes", "supports": ["pipes run before the route handler"] },
+    { "sourceId": "ts-narrowing", "supports": ["types are erased at run time; narrowing checks values"] },
+    { "sourceId": "rfc9110-422", "supports": ["422 for readable content that breaks the rules"] }
+  ],
+  "labId": "nest-validation",
+  "reviewCaseId": "nest-type-assertion",
+  "quizId": "nest-dto-config",
+  "needsLocalTools": false,
+  "status": "verified"
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "id": "pg-claim-predict",
+    "kind": "predict",
+    "question": {
+      "th": "เมย์กับนนท์กดรับงาน 42 พร้อมกัน ใช้โค้ด ‘อ่านก่อน ถ้าว่างค่อย UPDATE’ คนละ connection ระดับ Read Committed เมย์ UPDATE ก่อน ผลสุดท้ายเป็นอย่างไร?",
+      "en": "May and Non claim task 42 at the same time using ‘read first, UPDATE if free’, on separate connections at Read Committed. May updates first. What’s the final result?"
+    },
+    "options": [
+      { "id": "may-only", "label": { "th": "เมย์ได้ 200 นนท์ได้ 409 งานเป็นของเมย์", "en": "May gets 200, Non gets 409, May owns it" }, "correct": false, "why": { "th": "จะเป็นแบบนี้ถ้าการตรวจกับการเขียนอยู่ในคำสั่งเดียวกัน แต่ในโค้ดนี้นนท์ผ่านการตรวจไปตั้งแต่ตอน SELECT แล้ว", "en": "That needs the check and the write in one statement. Here Non already passed the check at SELECT time." } },
+      { "id": "both-200-non", "label": { "th": "ทั้งคู่ได้ 200 แต่งานเป็นของนนท์", "en": "Both get 200, but Non owns it" }, "correct": true, "why": { "th": "ทั้งคู่ SELECT ได้ NULL นนท์ต้องรอล็อกตอน UPDATE พอเมย์ commit แล้ว WHERE ที่ตรวจแค่ id กับ project_id ยังตรง นนท์เลยเขียนทับ", "en": "Both SELECTs read NULL. Non waits on the row lock; once May commits, the WHERE (id and project_id only) still matches, so Non overwrites." } },
+      { "id": "error", "label": { "th": "นนท์เจอ error เพราะแถวถูกล็อก", "en": "Non gets an error because the row is locked" }, "correct": false, "why": { "th": "ล็อกแถวทำให้ ‘รอ’ ไม่ได้ทำให้ error คำสั่งของนนท์จะทำต่อหลังเมย์ commit หรือ rollback", "en": "A row lock makes you wait, not fail. Non’s statement continues once May commits or rolls back." } },
+      { "id": "deadlock", "label": { "th": "ฐานข้อมูลตรวจเจอ deadlock แล้วยกเลิกหนึ่งคำขอ", "en": "The database detects a deadlock and cancels one" }, "correct": false, "why": { "th": "deadlock ต้องมีสองฝ่ายรอกันเป็นวง ที่นี่นนท์รอเมย์ฝ่ายเดียว", "en": "A deadlock needs two transactions waiting on each other. Here only Non waits for May." } }
+    ],
+    "hints": [
+      { "th": "ทั้งสองคน SELECT ตอนที่ยังไม่มีใครเขียน ได้ค่าอะไร?", "en": "Both SELECT before anyone writes. What do they read?" },
+      { "th": "ดู WHERE ของ UPDATE ว่ามีเงื่อนไขอะไรบ้าง", "en": "Look at which conditions the UPDATE’s WHERE contains." }
+    ]
+  },
+  {
+    "id": "pg-claim-begin-commit",
+    "kind": "practice",
+    "question": {
+      "th": "เพื่อนเสนอให้ครอบโค้ด ‘SELECT แล้วค่อย UPDATE’ ด้วย BEGIN … COMMIT ที่ระดับ Read Committed ปัญหาเขียนทับหายไปไหม?",
+      "en": "A teammate suggests wrapping ‘SELECT, then UPDATE’ in BEGIN … COMMIT at Read Committed. Does the overwrite go away?"
+    },
+    "options": [
+      { "id": "yes", "label": { "th": "หาย เพราะ transaction ทำให้ทั้งสองคำสั่งเป็นหน่วยเดียว", "en": "Yes — the transaction makes both statements one unit" }, "correct": false, "why": { "th": "transaction ทำให้ commit หรือ rollback พร้อมกัน แต่ไม่ได้ทำให้ SELECT ธรรมดาล็อกแถว อีกคนยังอ่านได้ NULL เหมือนเดิม", "en": "A transaction makes them commit or roll back together, but a plain SELECT still doesn’t lock the row. The other caller still reads NULL." } },
+      { "id": "no-guard", "label": { "th": "ไม่หาย ต้องใส่เงื่อนไขใน UPDATE หรือใช้ SELECT … FOR UPDATE", "en": "No — put the condition in the UPDATE, or use SELECT … FOR UPDATE" }, "correct": true, "why": { "th": "ลำดับเดิมยังเกิดได้ทุกขั้น ต้องให้การตรวจเกิดตอนถือล็อก คือ AND assignee_id IS NULL ใน UPDATE หรือ FOR UPDATE ที่ล็อกแถวตั้งแต่ตอนอ่าน", "en": "The same interleaving still happens. The check must run while holding the lock: AND assignee_id IS NULL in the UPDATE, or FOR UPDATE to lock the row at read time." } },
+      { "id": "serializable-only", "label": { "th": "ไม่หาย ทางเดียวคือเปลี่ยนเป็น SERIALIZABLE", "en": "No — the only fix is SERIALIZABLE" }, "correct": false, "why": { "th": "SERIALIZABLE ก็ช่วยได้ แต่ต้องรับมือกับ serialization failure แล้ว retry ไม่ใช่ทางเดียว และแพงกว่าการใส่เงื่อนไขใน UPDATE", "en": "SERIALIZABLE can help, but then you must handle serialization failures and retry. It isn’t the only fix and costs more than a guarded UPDATE." } }
+    ],
+    "hints": [
+      { "th": "SELECT ธรรมดาที่ Read Committed ล็อกอะไรไหม?", "en": "Does a plain SELECT at Read Committed lock anything?" },
+      { "th": "ลองไล่ห้องทดลองอีกรอบ คราวนี้นึกว่ามี BEGIN อยู่ด้านบน ขั้นไหนเปลี่ยนบ้าง?", "en": "Step through the lab again imagining a BEGIN on top. Which step changes?" }
+    ]
+  },
+  {
+    "id": "pg-claim-recall",
+    "kind": "review",
+    "question": {
+      "th": "UPDATE แบบมีเงื่อนไขคืน 0 แถว ควรตอบอะไร?",
+      "en": "The guarded UPDATE returns zero rows. What should the API answer?"
+    },
+    "options": [
+      { "id": "always-409", "label": { "th": "409 เสมอ เพราะแปลว่ามีคนรับไปแล้ว", "en": "Always 409 — it means someone claimed it" }, "correct": false, "why": { "th": "0 แถวอาจแปลว่างานไม่มี หรืออยู่นอกโปรเจกต์ที่ผู้ใช้เห็นได้ ตอบ 409 อาจเปิดเผยว่างานของโปรเจกต์อื่นมีอยู่", "en": "Zero rows could also mean the task is missing or outside the caller’s project. Answering 409 might reveal that another project’s task exists." } },
+      { "id": "scoped-read", "label": { "th": "อ่านซ้ำแบบจำกัดขอบเขตโปรเจกต์ ถ้ามีงานแต่มีคนรับแล้วตอบ 409 ถ้าไม่เห็นงานตอบ 404", "en": "Do a project-scoped read: 409 if it exists and is taken, 404 if it isn’t visible" }, "correct": true, "why": { "th": "แยกสาเหตุได้โดยไม่เปิดเผยข้อมูลที่ผู้ใช้ไม่มีสิทธิ์เห็น และสถานะที่ตอบตรงกับสัญญาของ Task Desk", "en": "It tells the causes apart without revealing what the caller can’t see, and the status matches the Task Desk contract." } },
+      { "id": "500", "label": { "th": "500 เพราะไม่ควรเกิด", "en": "500 — it shouldn’t happen" }, "correct": false, "why": { "th": "การแข่งกันรับงานเป็นเรื่องปกติของระบบหลายผู้ใช้ ไม่ใช่ความผิดพลาดของเซิร์ฟเวอร์", "en": "Competing claims are normal in a multi-user system, not a server failure." } }
+    ],
+    "hints": [
+      { "th": "WHERE มีกี่เงื่อนไข ข้อไหนบ้างที่ทำให้ได้ 0 แถว?", "en": "How many conditions are in the WHERE, and which can produce zero rows?" },
+      { "th": "ผู้ใช้ควรรู้ไหมว่างานในโปรเจกต์ที่ตัวเองไม่ได้อยู่มีจริง?", "en": "Should a caller learn that a task exists in a project they aren’t part of?" }
+    ]
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "id": "install-rust",
+  "track": "rust",
+  "number": 1,
+  "level": 101,
+  "prerequisites": [],
+  "minutes": { "reading": 8, "practice": 15 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["install-verify", "check-vs-run", "read-common-errors"],
+  "examples": [
+    { "id": "hello-cargo", "file": "examples/rust/hello-cargo/src/main.rs", "testId": "cargo-run-hello-cargo" },
+    { "id": "hello-cargo-toml", "file": "examples/rust/hello-cargo/Cargo.toml", "testId": "cargo-run-hello-cargo" }
+  ],
+  "sources": [
+    { "sourceId": "rust-book-install", "supports": ["install commands per OS", "linker requirement", "rustc --version output format", "rustup update and self uninstall"] },
+    { "sourceId": "rust-book-hello-cargo", "supports": ["cargo new layout", "cargo check skips producing an executable", "cargo run output"] },
+    { "sourceId": "rustup-install", "supports": ["Windows installer and Visual Studio prompt"] }
+  ],
+  "quizId": "rust-install-check-run",
+  "needsLocalTools": true,
+  "status": "verified"
+}

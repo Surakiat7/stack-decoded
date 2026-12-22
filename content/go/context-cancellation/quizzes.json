@@ -1,0 +1,53 @@
+[
+  {
+    "id": "go-ctx-predict",
+    "kind": "predict",
+    "question": {
+      "th": "handler เรียก store.Find(context.Background(), id) ระหว่างค้น ผู้เรียกปิดแท็บไป query จะเป็นอย่างไร?",
+      "en": "A handler calls store.Find(context.Background(), id). Mid-query, the caller closes the tab. What happens to the query?"
+    },
+    "options": [
+      { "id": "stops", "label": { "th": "หยุดทันที เพราะ net/http ยกเลิกให้", "en": "It stops right away; net/http cancels it" }, "correct": false, "why": { "th": "net/http ยกเลิกแค่ r.Context() ส่วน context.Background() ไม่เคยถูกยกเลิก store จึงไม่รู้เรื่อง", "en": "net/http only cancels r.Context(). context.Background() is never cancelled, so the store never hears about it." } },
+      { "id": "continues", "label": { "th": "ทำต่อจนจบ แม้ไม่มีใครรอผล", "en": "It runs to completion even though nobody is waiting" }, "correct": true, "why": { "th": "สัญญาณยกเลิกถูกตัดขาดตรงที่สร้าง context ใหม่ งานจึงยังใช้การเชื่อมต่อฐานข้อมูลต่อไป", "en": "The cancellation signal is cut off where the new context was created, so the work keeps holding a database connection." } },
+      { "id": "panics", "label": { "th": "panic เพราะเขียนคำตอบไปที่การเชื่อมต่อที่ปิดแล้ว", "en": "It panics writing to a closed connection" }, "correct": false, "why": { "th": "การเขียนลงการเชื่อมต่อที่ปิดแล้วได้ error กลับมา ไม่ได้ panic", "en": "Writing to a closed connection returns an error; it doesn’t panic." } }
+    ],
+    "hints": [
+      { "th": "ใครเป็นคนยกเลิก context และยกเลิกตัวไหน?", "en": "Who cancels a context, and which one?" },
+      { "th": "context.Background() มี Done() ที่ปิดได้ไหม?", "en": "Can context.Background()’s Done() ever close?" }
+    ]
+  },
+  {
+    "id": "go-ctx-fix",
+    "kind": "practice",
+    "question": {
+      "th": "อยากให้ query หยุดเมื่อผู้เรียกเลิกรอ และไม่เกิน 2 วินาที ควรเขียนแบบไหน?",
+      "en": "You want the query to stop when the caller gives up, and never run longer than 2 seconds. Which is right?"
+    },
+    "options": [
+      { "id": "background-timeout", "label": { "th": "ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)", "en": "ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)" }, "correct": false, "why": { "th": "ได้ deadline 2 วินาที แต่ตัดสัญญาณจากผู้เรียกทิ้ง ถ้าผู้เรียกปิดแท็บ งานยังทำต่ออีกจนครบเวลา", "en": "You get the 2-second deadline but lose the caller’s signal. If they close the tab, the work continues until the deadline." } },
+      { "id": "request-timeout", "label": { "th": "ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second) แล้ว defer cancel()", "en": "ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second) with defer cancel()" }, "correct": true, "why": { "th": "context ลูกจะถูกยกเลิกเมื่อแม่ (คำขอ) ถูกยกเลิก หรือเมื่อครบเวลา แล้วแต่อย่างไหนมาก่อน defer cancel() คืนทรัพยากรของ timer", "en": "The child is cancelled when its parent (the request) is, or when time runs out, whichever comes first. defer cancel() releases the timer." } },
+      { "id": "request-only", "label": { "th": "ใช้ r.Context() ตรง ๆ", "en": "Use r.Context() directly" }, "correct": false, "why": { "th": "หยุดตามผู้เรียกได้ แต่ไม่มีเพดาน 2 วินาที ถ้าผู้เรียกรอได้นาน query ก็ค้างได้นาน", "en": "It follows the caller, but there’s no 2-second cap. A patient caller means a long-running query." } }
+    ],
+    "hints": [
+      { "th": "ต้องการสองเงื่อนไข: ตามผู้เรียก และมีเพดานเวลา", "en": "You need both: follow the caller and cap the time." },
+      { "th": "context ลูกได้สัญญาณยกเลิกจากแม่เสมอ", "en": "A child context always inherits its parent’s cancellation." }
+    ]
+  },
+  {
+    "id": "go-ctx-recall",
+    "kind": "review",
+    "question": {
+      "th": "เทสต์ TestCancelledCallerStopsTheQuery พิสูจน์ว่างานหยุดโดยไม่ใช้ sleep ได้อย่างไร?",
+      "en": "How does TestCancelledCallerStopsTheQuery prove the work stopped without using sleep?"
+    },
+    "options": [
+      { "id": "gate", "label": { "th": "store จะเสร็จได้ก็ต่อเมื่อเทสต์ปล่อยประตู ถ้า handler กลับก่อนปล่อยประตูและนับได้ 0 แปลว่าหยุดเพราะ ctx", "en": "The store can only finish once the test opens the gate. If the handler returns before that and the count is 0, it stopped because of ctx" }, "correct": true, "why": { "th": "เทสต์ควบคุมลำดับเอง ผลจึงไม่ขึ้นกับความเร็วเครื่อง", "en": "The test controls the ordering itself, so the result doesn’t depend on machine speed." } },
+      { "id": "timer", "label": { "th": "จับเวลาว่าน้อยกว่า 100ms", "en": "It times the handler at under 100 ms" }, "correct": false, "why": { "th": "การจับเวลาพังได้บนเครื่องที่ช้า เทสต์นี้ไม่ได้ใช้เวลาเป็นเกณฑ์", "en": "Timing breaks on slow machines; this test doesn’t use it as the criterion." } },
+      { "id": "status", "label": { "th": "ดูว่าได้รหัส 499", "en": "It checks for status 499" }, "correct": false, "why": { "th": "net/http ไม่มี 499 และผู้เรียกที่ปิดไปแล้วก็ไม่ได้รับคำตอบอยู่ดี", "en": "net/http has no 499, and a departed caller receives no response anyway." } }
+    ],
+    "hints": [
+      { "th": "ดู GatedStore ใน store.go", "en": "Look at GatedStore in store.go." },
+      { "th": "ลำดับในเทสต์: cancel → รอ handler กลับ → ค่อย Release", "en": "The test’s order: cancel → wait for the handler → then Release." }
+    ]
+  }
+]

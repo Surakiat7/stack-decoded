@@ -1,0 +1,23 @@
+{
+  "id": "optimistic-concurrency",
+  "track": "csharp",
+  "number": 10,
+  "level": 301,
+  "prerequisites": [],
+  "minutes": { "reading": 13, "practice": 20 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["spot-lost-update", "add-token", "handle-conflict", "postgres-xmin"],
+  "examples": [
+    { "id": "model", "file": "examples/csharp/OptimisticConcurrency/TaskDb.cs", "testId": "dotnet-test-concurrency" },
+    { "id": "tests", "file": "examples/csharp/OptimisticConcurrency/ConcurrencyTests.cs", "testId": "dotnet-test-concurrency" }
+  ],
+  "sources": [
+    { "sourceId": "ef-concurrency", "supports": ["concurrency tokens are checked in the UPDATE's WHERE", "DbUpdateConcurrencyException when no rows are affected", "resolving conflicts by reloading"] },
+    { "sourceId": "npgsql-concurrency", "supports": ["map uint Version with [Timestamp] / IsRowVersion() to PostgreSQL xmin"] },
+    { "sourceId": "rfc9110-409", "supports": ["409 Conflict semantics"] }
+  ],
+  "labId": "efcore-concurrency",
+  "quizId": "cs-conc-fix",
+  "needsLocalTools": false,
+  "status": "verified"
+}

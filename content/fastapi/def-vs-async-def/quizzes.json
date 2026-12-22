@@ -1,0 +1,53 @@
+[
+  {
+    "id": "fastapi-predict",
+    "kind": "predict",
+    "question": {
+      "th": "endpoint เป็น async def ข้างในเรียก time.sleep(0.2) มีสองคำขอเข้ามาพร้อมกัน คำขอที่สองจะเริ่มเมื่อไร?",
+      "en": "An async def endpoint calls time.sleep(0.2). Two requests arrive together. When does the second one start?"
+    },
+    "options": [
+      { "id": "together", "label": { "th": "เริ่มพร้อมกันเลย เพราะเป็น async", "en": "Right away — it’s async" }, "correct": false, "why": { "th": "async def ไม่ได้ทำให้ทุกอย่างข้างในไม่บล็อก time.sleep ยังบล็อก event loop อยู่", "en": "async def doesn’t make everything inside non-blocking. time.sleep still blocks the event loop." } },
+      { "id": "after", "label": { "th": "หลังคำขอแรกเสร็จ", "en": "After the first one finishes" }, "correct": true, "why": { "th": "loop ถูก time.sleep บล็อกทั้งตัว คำขอที่สองเลยเริ่มไม่ได้จนคำขอแรกจบ เทสต์ที่รันจริงได้ลำดับ start A, end A, start B, end B ทุกรอบ", "en": "time.sleep blocks the whole loop, so the second request can’t start until the first ends. The recorded test gets start A, end A, start B, end B every run." } },
+      { "id": "thread", "label": { "th": "เริ่มทันทีใน thread ใหม่", "en": "Immediately, on a new thread" }, "correct": false, "why": { "th": "FastAPI ส่งไป threadpool เฉพาะ endpoint ที่เป็น def ธรรมดา async def รันบน event loop", "en": "FastAPI only sends plain def endpoints to the threadpool. async def runs on the event loop." } }
+    ],
+    "hints": [
+      { "th": "event loop รันงานได้ทีละชิ้นในเธรดเดียว", "en": "The event loop runs one thing at a time on one thread." },
+      { "th": "time.sleep คืนการควบคุมให้ loop ไหม?", "en": "Does time.sleep hand control back to the loop?" }
+    ]
+  },
+  {
+    "id": "fastapi-choose",
+    "kind": "practice",
+    "question": {
+      "th": "endpoint ต้องเรียก requests.get (ไลบรารีแบบบล็อก) และยังไม่พร้อมเปลี่ยนไลบรารี ควรประกาศแบบไหน?",
+      "en": "An endpoint must call requests.get (a blocking library) and you can’t switch libraries yet. How should you declare it?"
+    },
+    "options": [
+      { "id": "async-def", "label": { "th": "async def เพื่อให้เร็วขึ้น", "en": "async def, to make it faster" }, "correct": false, "why": { "th": "จะบล็อก event loop ทุกครั้งที่เรียก คำขออื่นทั้งหมดต้องรอ", "en": "It blocks the event loop on every call; every other request waits." } },
+      { "id": "def", "label": { "th": "def ธรรมดา ให้ FastAPI รันใน threadpool", "en": "A plain def, so FastAPI runs it in the threadpool" }, "correct": true, "why": { "th": "งานบล็อกไปรอใน thread ของตัวเอง event loop ยังรับคำขออื่นได้ เทสต์ test_plain_def_runs_in_threadpool_and_overlaps ยืนยัน", "en": "The blocking work waits on its own thread while the loop keeps serving others. test_plain_def_runs_in_threadpool_and_overlaps confirms it." } },
+      { "id": "async-await-requests", "label": { "th": "async def แล้วใส่ await หน้า requests.get", "en": "async def with await in front of requests.get" }, "correct": false, "why": { "th": "requests.get ไม่ได้คืน awaitable ใส่ await จะเกิด error ต้องใช้ไลบรารีที่รองรับ async เช่น httpx.AsyncClient", "en": "requests.get doesn’t return an awaitable, so await raises an error. You’d need an async library such as httpx.AsyncClient." } }
+    ],
+    "hints": [
+      { "th": "ไลบรารีนี้รองรับ await ไหม?", "en": "Does this library support await?" },
+      { "th": "FastAPI ทำอะไรกับ endpoint ที่เป็น def ธรรมดา?", "en": "What does FastAPI do with a plain def endpoint?" }
+    ]
+  },
+  {
+    "id": "fastapi-recall",
+    "kind": "review",
+    "question": {
+      "th": "เทสต์ในบทนี้ตรวจอะไรเพื่อพิสูจน์ว่าคำขอทับเวลากัน?",
+      "en": "What do this lesson’s tests check to prove requests overlapped?"
+    },
+    "options": [
+      { "id": "time", "label": { "th": "เวลารวมน้อยกว่า 0.3 วินาที", "en": "Total time under 0.3 seconds" }, "correct": false, "why": { "th": "การวัดเวลาอาจพลาดบนเครื่องที่ช้าหรือ CI ที่งานเยอะ เทสต์จึงไม่ใช้เวลาเป็นเกณฑ์", "en": "Timing can flake on a slow machine or a busy CI box, so the tests don’t use it as the criterion." } },
+      { "id": "order", "label": { "th": "ลำดับของเหตุการณ์ start/end", "en": "The order of start/end events" }, "correct": true, "why": { "th": "ถ้า B เริ่มก่อน A จบ แปลว่าทับกัน ลำดับนี้ไม่ขึ้นกับความเร็วเครื่อง", "en": "If B starts before A ends, they overlapped. That order doesn’t depend on machine speed." } },
+      { "id": "status", "label": { "th": "ทั้งคู่ได้ 200", "en": "Both returned 200" }, "correct": false, "why": { "th": "ทั้งสามแบบได้ 200 หมด รหัสตอบกลับจึงบอกเรื่องนี้ไม่ได้", "en": "All three variants return 200, so the status can’t tell them apart." } }
+    ],
+    "hints": [
+      { "th": "อะไรที่ไม่เปลี่ยนแม้เครื่องจะช้าลง?", "en": "What stays the same even on a slower machine?" },
+      { "th": "ดู assert ในไฟล์ test_app.py", "en": "Look at the asserts in test_app.py." }
+    ]
+  }
+]

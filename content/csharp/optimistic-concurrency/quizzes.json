@@ -1,0 +1,53 @@
+[
+  {
+    "id": "cs-conc-predict",
+    "kind": "predict",
+    "question": {
+      "th": "เมย์กับนนท์โหลดงาน 42 คนละ DbContext ทั้งคู่แก้ Title แล้ว SaveChanges ตามลำดับ entity ไม่มี concurrency token ผลคืออะไร?",
+      "en": "May and Non load task 42 in separate DbContexts, both change Title, and call SaveChanges one after the other. The entity has no concurrency token. What happens?"
+    },
+    "options": [
+      { "id": "exception", "label": { "th": "คนที่สองได้ DbUpdateConcurrencyException", "en": "The second gets DbUpdateConcurrencyException" }, "correct": false, "why": { "th": "EF Core จะรู้ว่าชนกันก็ต่อเมื่อมี token ให้ตรวจ ถ้าไม่มี WHERE มีแค่ Id และตรงเสมอ", "en": "EF Core only detects conflicts when there’s a token to check. Without one, the WHERE only has Id and always matches." } },
+      { "id": "last-wins", "label": { "th": "ทั้งคู่สำเร็จ ชื่อสุดท้ายเป็นของนนท์ งานของเมย์หายเงียบ ๆ", "en": "Both succeed; Non’s title wins and May’s edit silently disappears" }, "correct": true, "why": { "th": "นี่คือ lost update ไม่มีใครรู้ว่าชนกัน เทสต์ WithoutTokenTheSecondSaveSilentlyOverwrites ยืนยัน", "en": "That’s a lost update; nobody learns of the conflict. WithoutTokenTheSecondSaveSilentlyOverwrites confirms it." } },
+      { "id": "merge", "label": { "th": "EF Core รวมสองการแก้ไขให้อัตโนมัติ", "en": "EF Core merges the two edits automatically" }, "correct": false, "why": { "th": "EF Core ไม่รวมค่าในคอลัมน์เดียวกัน คนที่บันทึกทีหลังทับคนก่อน", "en": "EF Core doesn’t merge values in the same column; the later save overwrites the earlier." } }
+    ],
+    "hints": [
+      { "th": "ดูว่า UPDATE ที่ EF Core ส่งไปมีเงื่อนไขอะไรใน WHERE", "en": "Look at what the WHERE of EF Core’s UPDATE contains." },
+      { "th": "ถ้า WHERE ตรงเสมอ จะมีวันได้ 0 แถวไหม?", "en": "If the WHERE always matches, can it ever affect 0 rows?" }
+    ]
+  },
+  {
+    "id": "cs-conc-fix",
+    "kind": "practice",
+    "question": {
+      "th": "ใช้ PostgreSQL ผ่าน Npgsql อยากให้ EF Core ตรวจเวอร์ชันแถวโดยไม่ต้องเพิ่มคอลัมน์และไม่ต้องเพิ่มค่าเอง ควรเขียนแบบไหน?",
+      "en": "On PostgreSQL via Npgsql, you want EF Core to check the row version without adding a column or bumping it yourself. What do you write?"
+    },
+    "options": [
+      { "id": "xmin", "label": { "th": "[Timestamp] public uint Version { get; set; }", "en": "[Timestamp] public uint Version { get; set; }" }, "correct": true, "why": { "th": "Npgsql แมป uint ที่เป็น row version ไปที่คอลัมน์ระบบ xmin ซึ่ง PostgreSQL เปลี่ยนเองทุกครั้งที่แถวถูกแก้", "en": "Npgsql maps a uint row version to the xmin system column, which PostgreSQL changes itself whenever the row is modified." } },
+      { "id": "int-check", "label": { "th": "[ConcurrencyCheck] public int Version แล้วเพิ่มค่าเองทุกครั้ง", "en": "[ConcurrencyCheck] public int Version, bumped by hand every save" }, "correct": false, "why": { "th": "ใช้ได้กับทุกฐานข้อมูล (แบบในตัวอย่าง SQLite) แต่ต้องเพิ่มคอลัมน์และต้องจำเพิ่มค่าทุกที่ ซึ่งไม่ตรงเงื่อนไขโจทย์", "en": "Works on any database (as in the SQLite example) but needs a column and you must remember to bump it everywhere — not what was asked." } },
+      { "id": "byte", "label": { "th": "[Timestamp] public byte[] RowVersion", "en": "[Timestamp] public byte[] RowVersion" }, "correct": false, "why": { "th": "byte[] rowversion เป็นรูปแบบของ SQL Server ไม่ใช่วิธีของ Npgsql", "en": "A byte[] rowversion is the SQL Server pattern, not the Npgsql one." } }
+    ],
+    "hints": [
+      { "th": "PostgreSQL มีคอลัมน์ระบบที่เปลี่ยนทุกครั้งที่แถวถูกแก้", "en": "PostgreSQL has a system column that changes on every row update." },
+      { "th": "ดูชนิดข้อมูลที่เอกสาร Npgsql กำหนด", "en": "Check which property type the Npgsql docs require." }
+    ]
+  },
+  {
+    "id": "cs-conc-review",
+    "kind": "review",
+    "question": {
+      "th": "AI เสนอให้ catch DbUpdateConcurrencyException แล้วเรียก SaveChanges ซ้ำจนกว่าจะสำเร็จ ควรตอบอย่างไร?",
+      "en": "An AI suggests catching DbUpdateConcurrencyException and calling SaveChanges again until it succeeds. How should you respond?"
+    },
+    "options": [
+      { "id": "approve", "label": { "th": "อนุมัติ เพราะผู้ใช้ไม่เห็น error", "en": "Approve: users never see an error" }, "correct": false, "why": { "th": "การ retry โดยไม่ reload หรือบังคับทับ คือการกลับไปเป็น lost update แบบเดิม แค่อ้อมกว่า", "en": "Retrying without a reload, or by forcing the overwrite, brings back the lost update — just by a longer route." } },
+      { "id": "request", "label": { "th": "ขอแก้ ให้ตอบ 409 พร้อมค่าปัจจุบัน แล้วให้ผู้ใช้ตัดสินใจ หรือกำหนดกติกาการรวมค่าที่ชัดเจน", "en": "Request changes: answer 409 with current values and let the user decide, or define an explicit merge rule" }, "correct": true, "why": { "th": "ความขัดแย้งเป็นเรื่องของธุรกิจ ต้องมีคนหรือกติกาตัดสิน ไม่ใช่วนลองจนข้อมูลคนแรกหาย", "en": "A conflict is a business decision: a person or an explicit rule must resolve it, not a loop that erases the first edit." } },
+      { "id": "isolation", "label": { "th": "ให้เปลี่ยนเป็น SERIALIZABLE แทน", "en": "Switch to SERIALIZABLE instead" }, "correct": false, "why": { "th": "ไม่แก้ปัญหานี้ เพราะสองคนโหลดและบันทึกคนละ transaction คนละช่วงเวลา การตรวจเวอร์ชันข้ามคำขอยังจำเป็น", "en": "It doesn’t address this: the two editors load and save in separate transactions at different times. A cross-request version check is still needed." } }
+    ],
+    "hints": [
+      { "th": "ถ้า retry แบบนั้น งานของใครหาย?", "en": "If it retries like that, whose edit is lost?" },
+      { "th": "ใครควรเป็นคนตัดสินว่าค่าไหนถูก?", "en": "Who should decide which value is right?" }
+    ]
+  }
+]

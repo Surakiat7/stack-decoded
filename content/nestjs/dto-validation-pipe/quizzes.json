@@ -1,0 +1,53 @@
+[
+  {
+    "id": "nest-dto-predict",
+    "kind": "predict",
+    "question": {
+      "th": "แอปใช้ new ValidationPipe() แบบไม่ใส่ option ส่ง { \"title\": \"Ship\", \"isAdmin\": true } มาที่ POST /tasks จะเกิดอะไรขึ้น?",
+      "en": "The app uses new ValidationPipe() with no options. What happens to { \"title\": \"Ship\", \"isAdmin\": true } sent to POST /tasks?"
+    },
+    "options": [
+      { "id": "rejected", "label": { "th": "ได้ 400 เพราะ isAdmin ไม่ได้อยู่ใน DTO", "en": "400, because isAdmin isn’t in the DTO" }, "correct": false, "why": { "th": "จะปฏิเสธฟิลด์ส่วนเกินต้องเปิด whitelist และ forbidNonWhitelisted ค่าเริ่มต้นไม่ได้เปิด", "en": "Rejecting extra fields needs whitelist and forbidNonWhitelisted; neither is on by default." } },
+      { "id": "stripped", "label": { "th": "ได้ 201 และ isAdmin ถูกตัดทิ้งอัตโนมัติ", "en": "201, and isAdmin is stripped automatically" }, "correct": false, "why": { "th": "การตัดทิ้งต้องเปิด whitelist ก่อน ค่าเริ่มต้นปล่อยผ่านทั้งก้อน", "en": "Stripping needs whitelist; by default the object passes through intact." } },
+      { "id": "accepted", "label": { "th": "ได้ 201 และ isAdmin หลุดไปถึง controller", "en": "201, and isAdmin reaches the controller" }, "correct": true, "why": { "th": "ค่าเริ่มต้นตรวจเฉพาะ property ที่มี decorator ฟิลด์อื่นปล่อยผ่าน เทสต์ ‘unknown fields are accepted silently’ ยืนยันผลนี้", "en": "By default only decorated properties are checked; others pass through. The test ‘unknown fields are accepted silently’ confirms it." } }
+    ],
+    "hints": [
+      { "th": "ค่าเริ่มต้นของ pipe ตรวจอะไรบ้าง และไม่ตรวจอะไร?", "en": "What does the pipe check by default, and what doesn’t it?" },
+      { "th": "ดูชื่อ option whitelist ในเอกสาร NestJS", "en": "Look up the whitelist option in the NestJS docs." }
+    ]
+  },
+  {
+    "id": "nest-dto-config",
+    "kind": "practice",
+    "question": {
+      "th": "สัญญาต้องการ 422 สำหรับข้อมูลผิด ปฏิเสธฟิลด์ส่วนเกิน และให้ controller ได้ชื่อที่ตัดช่องว่างแล้ว ชุด option ไหนครบ?",
+      "en": "The contract wants 422 for invalid data, extra fields rejected, and the controller to receive the trimmed title. Which options cover all three?"
+    },
+    "options": [
+      { "id": "whitelist-only", "label": { "th": "{ whitelist: true }", "en": "{ whitelist: true }" }, "correct": false, "why": { "th": "ตัดฟิลด์ส่วนเกินทิ้งแบบเงียบ ๆ แต่ไม่ปฏิเสธ ยังตอบ 400 และ controller ยังได้ชื่อที่ไม่ได้ตัดช่องว่าง", "en": "It silently strips extras instead of rejecting, still answers 400, and the controller still gets the untrimmed title." } },
+      { "id": "full", "label": { "th": "{ whitelist: true, forbidNonWhitelisted: true, transform: true, errorHttpStatusCode: 422 }", "en": "{ whitelist: true, forbidNonWhitelisted: true, transform: true, errorHttpStatusCode: 422 }" }, "correct": true, "why": { "th": "ครบทั้งสามข้อ และทุกข้อมีเทสต์ใน examples/nestjs/task-api ยืนยัน", "en": "Covers all three, and each is backed by a test in examples/nestjs/task-api." } },
+      { "id": "transform-only", "label": { "th": "{ transform: true, errorHttpStatusCode: 422 }", "en": "{ transform: true, errorHttpStatusCode: 422 }" }, "correct": false, "why": { "th": "ได้ 422 และชื่อที่ตัดช่องว่าง แต่ฟิลด์ส่วนเกินยังผ่านได้", "en": "You get 422 and a trimmed title, but extra fields still get through." } }
+    ],
+    "hints": [
+      { "th": "แยกสามเรื่อง: รหัสตอบกลับ ฟิลด์ส่วนเกิน และค่าที่ controller ได้รับ", "en": "Split it into three: status code, extra fields, and what the controller receives." },
+      { "th": "whitelist ตัดทิ้ง ส่วน forbidNonWhitelisted เปลี่ยนเป็น error", "en": "whitelist strips; forbidNonWhitelisted turns it into an error." }
+    ]
+  },
+  {
+    "id": "nest-dto-recall",
+    "kind": "review",
+    "question": {
+      "th": "controller รับ @Body() body: any แล้วเขียน const dto = body as CreateTaskDto ผ่าน typecheck แปลว่าอะไร?",
+      "en": "A controller takes @Body() body: any and writes const dto = body as CreateTaskDto. It passes typecheck. What does that tell you?"
+    },
+    "options": [
+      { "id": "validated", "label": { "th": "ข้อมูลถูกตรวจแล้ว เพราะมีชนิด CreateTaskDto", "en": "The data is validated because it’s typed CreateTaskDto" }, "correct": false, "why": { "th": "as ไม่มีผลตอนรัน และเพราะพารามิเตอร์เป็น any ValidationPipe จึงข้ามการตรวจด้วย", "en": "as has no runtime effect, and because the parameter is any, ValidationPipe skips it too." } },
+      { "id": "nothing", "label": { "th": "แทบไม่บอกอะไรเกี่ยวกับข้อมูลตอนรัน", "en": "Almost nothing about the data at run time" }, "correct": true, "why": { "th": "ชนิด TypeScript หายไปตอนคอมไพล์ ต้องมีการตรวจตอนรัน เช่น ValidationPipe กับ DTO class จริง", "en": "TypeScript types are erased at compile time. You need a runtime check, like ValidationPipe with a real DTO class." } },
+      { "id": "faster", "label": { "th": "เร็วกว่าเพราะข้ามการแปลงข้อมูล", "en": "It’s faster because it skips transformation" }, "correct": false, "why": { "th": "อาจเร็วขึ้นนิดหน่อย แต่แลกกับการรับข้อมูลที่ไม่ได้ตรวจ ไม่ใช่ข้อดี", "en": "Maybe marginally, but at the cost of accepting unchecked data — not a benefit." } }
+    ],
+    "hints": [
+      { "th": "ชนิดข้อมูลยังอยู่ไหมหลังคอมไพล์เป็น JavaScript?", "en": "Do types survive compilation to JavaScript?" },
+      { "th": "ValidationPipe รู้ได้อย่างไรว่าต้องตรวจกับคลาสไหน?", "en": "How does ValidationPipe know which class to validate against?" }
+    ]
+  }
+]

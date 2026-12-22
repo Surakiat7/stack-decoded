@@ -1,0 +1,12 @@
+{
+  "name": "claim-race",
+  "private": true,
+  "type": "module",
+  "description": "Stack Decoded PostgreSQL 10: two connections claim the same task",
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

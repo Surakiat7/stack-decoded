@@ -1,0 +1,202 @@
+[
+  {
+    "id": "rust-book-install",
+    "title": "The Rust Programming Language",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/book/ch01-01-installation.html",
+    "section": "1.1 Installation",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rust-book-hello-cargo",
+    "title": "The Rust Programming Language",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/book/ch01-03-hello-cargo.html",
+    "section": "1.3 Hello, Cargo!",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rust-book-ownership",
+    "title": "The Rust Programming Language",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html",
+    "section": "4.1 What Is Ownership?",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rust-book-borrowing",
+    "title": "The Rust Programming Language",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html",
+    "section": "4.2 References and Borrowing",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rust-e0382",
+    "title": "Rust Compiler Error Index",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/error_codes/E0382.html",
+    "section": "E0382",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rust-e0502",
+    "title": "Rust Compiler Error Index",
+    "publisher": "Rust Project",
+    "url": "https://doc.rust-lang.org/error_codes/E0502.html",
+    "section": "E0502",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rustup-install",
+    "title": "Install Rust",
+    "publisher": "Rust Project",
+    "url": "https://www.rust-lang.org/tools/install",
+    "section": "Installation",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "nest-validation",
+    "title": "NestJS Documentation",
+    "publisher": "NestJS",
+    "url": "https://docs.nestjs.com/techniques/validation",
+    "section": "Validation",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "nest-pipes",
+    "title": "NestJS Documentation",
+    "publisher": "NestJS",
+    "url": "https://docs.nestjs.com/pipes",
+    "section": "Pipes",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "ts-narrowing",
+    "title": "TypeScript Handbook",
+    "publisher": "Microsoft",
+    "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+    "section": "Narrowing",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "go-context",
+    "title": "Package context",
+    "publisher": "The Go Authors",
+    "url": "https://pkg.go.dev/context",
+    "section": "Overview",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "go-cancel-ops",
+    "title": "Canceling in-progress operations",
+    "publisher": "The Go Authors",
+    "url": "https://go.dev/doc/database/cancel-operations",
+    "section": "Canceling database operations",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "go-http-request-context",
+    "title": "Package net/http",
+    "publisher": "The Go Authors",
+    "url": "https://pkg.go.dev/net/http#Request.Context",
+    "section": "func (*Request) Context",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "ef-concurrency",
+    "title": "Handling Concurrency Conflicts",
+    "publisher": "Microsoft Learn",
+    "url": "https://learn.microsoft.com/en-us/ef/core/saving/concurrency",
+    "section": "Optimistic concurrency",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "npgsql-concurrency",
+    "title": "Npgsql Entity Framework Core Provider",
+    "publisher": "Npgsql",
+    "url": "https://www.npgsql.org/efcore/modeling/concurrency.html",
+    "section": "Concurrency Tokens",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "fastapi-async",
+    "title": "FastAPI Documentation",
+    "publisher": "FastAPI",
+    "url": "https://fastapi.tiangolo.com/async/",
+    "section": "Concurrency and async / await",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "fastapi-testing",
+    "title": "FastAPI Documentation",
+    "publisher": "FastAPI",
+    "url": "https://fastapi.tiangolo.com/tutorial/testing/",
+    "section": "Testing",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "pg-read-committed",
+    "title": "PostgreSQL Documentation",
+    "publisher": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED",
+    "section": "13.2.1 Read Committed Isolation Level",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "pg-update",
+    "title": "PostgreSQL Documentation",
+    "publisher": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/sql-update.html",
+    "section": "UPDATE",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "pg-explicit-locking",
+    "title": "PostgreSQL Documentation",
+    "publisher": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+    "section": "13.3 Explicit Locking",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "pg-select-for-update",
+    "title": "PostgreSQL Documentation",
+    "publisher": "PostgreSQL Global Development Group",
+    "url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE",
+    "section": "SELECT · The Locking Clause",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rfc9110-409",
+    "title": "RFC 9110 HTTP Semantics",
+    "publisher": "IETF",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.10",
+    "section": "15.5.10 409 Conflict",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "rfc9110-422",
+    "title": "RFC 9110 HTTP Semantics",
+    "publisher": "IETF",
+    "url": "https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.21",
+    "section": "15.5.21 422 Unprocessable Content",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "google-review-looking-for",
+    "title": "Google Engineering Practices",
+    "publisher": "Google",
+    "url": "https://google.github.io/eng-practices/review/reviewer/looking-for.html",
+    "section": "What to look for in a code review",
+    "checkedAt": "2026-12-18"
+  },
+  {
+    "id": "ies-practice-guide",
+    "title": "Organizing Instruction and Study to Improve Student Learning",
+    "publisher": "Institute of Education Sciences",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/1",
+    "section": "Practice Guide",
+    "checkedAt": "2026-12-18"
+  }
+]

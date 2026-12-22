@@ -1,0 +1,51 @@
+{
+  "id": "fastapi-def-fix",
+  "track": "fastapi",
+  "title": {
+    "th": "เปลี่ยน async def เป็น def ให้ endpoint ที่เรียกงานบล็อก",
+    "en": "Switching an endpoint with blocking calls from async def to def"
+  },
+  "rule": {
+    "th": "ระหว่างสร้างรายงานของโปรเจกต์หนึ่ง (ใช้เวลาหลายวินาที) คำขออื่นของ API ต้องยังตอบได้ตามปกติ ถ้าบริการ analytics ล้มเหลว ห้ามบันทึกรายงานที่ข้อมูลเสีย",
+    "en": "While one project’s report is being built (several seconds), the API must keep serving other requests. If the analytics service fails, a report with broken data must not be saved."
+  },
+  "authorNote": {
+    "th": "ทีมเห็นว่า API ทั้งตัวช้าตอนมีคนสร้างรายงาน สาเหตุคือ requests กับ save_report เป็นงานบล็อกที่รันอยู่ใน async def เลยเปลี่ยนเป็น def ธรรมดาให้ FastAPI ส่งไป threadpool เพิ่ม timeout และ raise_for_status โค้ดยาวขึ้นนิดหน่อยแต่ไม่ต้องเปลี่ยนไลบรารี",
+    "en": "The whole API slowed down whenever someone built a report: requests and save_report are blocking calls running inside async def. Switched to a plain def so FastAPI runs it in the threadpool, and added a timeout and raise_for_status. A bit longer, but no library change."
+  },
+  "file": "app/reports.py",
+  "language": "python",
+  "before": "before.py",
+  "after": "after.py",
+  "expectedDecision": "approve",
+  "keyLines": [],
+  "explanation": {
+    "th": "ข้อเสนอนี้ถูกต้องและควรอนุมัติ requests กับ save_report เป็นงานบล็อก การรันใน async def ทำให้ event loop ค้างทั้งตัว การเปลี่ยนเป็น def ทำให้ FastAPI รันใน threadpool ซึ่งเทสต์ใน examples/fastapi/def-vs-async ยืนยันว่าคำขอทับเวลากันได้ timeout กันไม่ให้ค้างไม่จบ และ raise_for_status กันไม่ให้บันทึกข้อมูลจากคำตอบที่ผิดพลาด ซึ่งตรงกฎข้อสอง การเขียนใหม่ด้วย httpx แบบ async ก็เป็นอีกทางที่ถูก แต่ต้องเปลี่ยนไลบรารีและ save_report ด้วย ไม่ใช่เหตุผลที่จะขอแก้ จุดที่ถามได้คือ error จาก analytics ตอนนี้จะกลายเป็น 500 ทีมอาจอยากตอบ 502 แต่เป็น suggestion ไม่ใช่ blocker",
+    "en": "This change is correct and should be approved. requests and save_report block; running them inside async def stalls the whole event loop. As a plain def, FastAPI runs it in the threadpool, and the tests in examples/fastapi/def-vs-async confirm requests then overlap. The timeout stops it hanging forever, and raise_for_status prevents saving data from a failed response, which satisfies the second rule. Rewriting with async httpx is also valid, but it means changing libraries and save_report too — not a reason to request changes. A fair question: analytics errors now become a 500; the team may prefer 502. That’s a suggestion, not a blocker."
+  },
+  "evidence": [
+    { "th": "เทสต์ที่ส่งสองคำขอพร้อมกันแล้วยืนยันว่าทับเวลากัน (มีอยู่แล้วใน examples/fastapi/def-vs-async)", "en": "A test that sends two requests together and confirms they overlap (already in examples/fastapi/def-vs-async)" },
+    { "th": "ถ้าต้องการ ขอเทสต์กรณี analytics ตอบ 5xx ว่าไม่บันทึกรายงาน", "en": "Optionally, a test that a 5xx from analytics saves no report" }
+  ],
+  "missingTest": {
+    "label": { "th": "เทสต์ที่ยืนยันพฤติกรรมของ def ใน threadpool", "en": "The tests that confirm plain def runs in the threadpool" },
+    "file": "missing-test.py",
+    "language": "python"
+  },
+  "testStatus": "recorded-locally",
+  "modelComments": [
+    {
+      "line": 7,
+      "severity": "nit",
+      "th": "เปลี่ยนเป็น def ตรงนี้ถูกแล้วครับ คอมเมนต์บรรทัด 8–9 อธิบายเหตุผลไว้ดี จะได้ไม่มีคนเปลี่ยนกลับเป็น async def ทีหลัง",
+      "en": "Switching to def is right. The comment on lines 8–9 explains why, so nobody 'upgrades' it back to async def later."
+    },
+    {
+      "line": 11,
+      "severity": "suggestion",
+      "th": "raise_for_status จะกลายเป็น 500 ถ้า analytics ล่ม ทีมอยากตอบ 502 ให้ชัดว่าเป็นปัญหาจากบริการปลายทางไหมครับ ไม่ติดอะไร อนุมัติได้เลย",
+      "en": "raise_for_status turns an analytics outage into a 500. Would we rather answer 502 to make it clear it's upstream? Not blocking — approving."
+    }
+  ],
+  "sources": ["fastapi-async", "fastapi-testing", "google-review-looking-for"]
+}

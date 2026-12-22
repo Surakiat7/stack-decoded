@@ -1,0 +1,23 @@
+{
+  "id": "def-vs-async-def",
+  "track": "fastapi",
+  "number": 6,
+  "level": 201,
+  "prerequisites": [],
+  "minutes": { "reading": 12, "practice": 15 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["predict-blocking", "choose-def-or-async", "prove-with-order"],
+  "examples": [
+    { "id": "app", "file": "examples/fastapi/def-vs-async/app.py", "testId": "fastapi-pytest" },
+    { "id": "tests", "file": "examples/fastapi/def-vs-async/test_app.py", "testId": "fastapi-pytest" }
+  ],
+  "sources": [
+    { "sourceId": "fastapi-async", "supports": ["async def runs on the event loop", "plain def path operations run in an external threadpool", "use await only with libraries that support it"] },
+    { "sourceId": "fastapi-testing", "supports": ["testing FastAPI apps with HTTPX"] }
+  ],
+  "labId": "fastapi-blocking",
+  "reviewCaseId": "fastapi-def-fix",
+  "quizId": "fastapi-choose",
+  "needsLocalTools": false,
+  "status": "verified"
+}

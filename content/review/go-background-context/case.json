@@ -1,0 +1,51 @@
+{
+  "id": "go-background-context",
+  "track": "go",
+  "title": {
+    "th": "เปลี่ยนเป็น context.Background() เพื่อลด error ใน log",
+    "en": "Switching to context.Background() to quiet the logs"
+  },
+  "rule": {
+    "th": "เมื่อผู้เรียกเลิกรอ งานฝั่งฐานข้อมูลต้องหยุดด้วย คำขอใช้เวลาไม่เกิน timeout ที่ตั้งไว้ ถ้าเลยเวลาตอบ 504",
+    "en": "When the caller gives up, the database work must stop too. A request never runs longer than its timeout; past it, answer 504."
+  },
+  "authorNote": {
+    "th": "log มี error ‘context canceled’ เยอะมากจากผู้ใช้ที่ปิดแท็บ เลยเปลี่ยนไปใช้ context ใหม่ ยังมี timeout เหมือนเดิม และลบกรณี Canceled ที่ไม่ได้ใช้แล้วออก เทสต์ 504 กับ 200 ผ่าน",
+    "en": "The logs are full of ‘context canceled’ from users closing tabs, so this uses a fresh context. The timeout is unchanged, and the now-unused Canceled branch is removed. The 504 and 200 tests pass."
+  },
+  "file": "handler.go",
+  "language": "go",
+  "before": "before.go",
+  "after": "after.go",
+  "expectedDecision": "request-changes",
+  "keyLines": [5],
+  "explanation": {
+    "th": "บรรทัด 5 ตัดความเชื่อมโยงกับ r.Context() เมื่อผู้เรียกปิดการเชื่อมต่อ query จึงทำต่อจนครบ timeout ใช้การเชื่อมต่อฐานข้อมูลโดยไม่มีใครรอผล ผิดกฎข้อแรก เทสต์ 504 กับ 200 ยังผ่านเพราะไม่ได้ทดสอบกรณีผู้เรียกยกเลิก ปัญหาจริงของผู้เสนอคือ log ไม่ใช่การยกเลิก ทางแก้คือคง r.Context() ไว้ แล้วไม่ log กรณี context.Canceled เป็น error (หรือ log เป็นระดับต่ำ) ตอนนี้คอมเมนต์บรรทัด 1 ก็ไม่ตรงกับโค้ดแล้ว",
+    "en": "Line 5 severs the link to r.Context(). When the caller disconnects, the query keeps running until the timeout, holding a database connection nobody is waiting on — a direct break of the first rule. The 504 and 200 tests still pass because none of them cancels the caller. The author’s real problem is logging, not cancellation. Fix: keep r.Context() and stop logging context.Canceled as an error (or log it at a low level). The doc comment on line 1 is now wrong, too."
+  },
+  "evidence": [
+    { "th": "เทสต์ที่ยกเลิก context ของคำขอระหว่างค้น แล้วยืนยันว่า query ไม่ได้ทำจนจบ", "en": "A test that cancels the request context mid-query and asserts the query did not complete" },
+    { "th": "ตัวอย่าง log ที่เป็นปัญหา และระดับ log ที่ทีมต้องการสำหรับผู้เรียกที่เลิกรอ", "en": "The noisy log lines, and the log level the team wants for callers who gave up" }
+  ],
+  "missingTest": {
+    "label": { "th": "เทสต์ที่ยกเลิกผู้เรียกระหว่างค้น", "en": "Tests that cancel the caller mid-query" },
+    "file": "missing-test.go",
+    "language": "go"
+  },
+  "testStatus": "not-run",
+  "modelComments": [
+    {
+      "line": 5,
+      "severity": "blocker",
+      "th": "พอใช้ context.Background() ตรงนี้ ผู้ใช้ปิดแท็บแล้ว query ก็ยังวิ่งต่อจนครบ timeout ครับ ถ้าปัญหาคือ log เยอะ คง r.Context() ไว้แล้วไม่ log context.Canceled เป็น error ได้ไหมครับ แล้วเพิ่มเทสต์ที่ยกเลิกระหว่างค้นด้วย",
+      "en": "With context.Background() here, a closed tab no longer stops the query; it runs until the timeout. If the issue is log noise, could we keep r.Context() and stop logging context.Canceled as an error? And add a test that cancels mid-query."
+    },
+    {
+      "line": 1,
+      "severity": "nit",
+      "th": "คอมเมนต์ยังบอกว่าส่ง request context ต่อ ไม่ตรงกับโค้ดแล้วครับ",
+      "en": "The doc comment still says it passes the request's context down, which no longer matches."
+    }
+  ],
+  "sources": ["go-context", "go-http-request-context", "go-cancel-ops", "google-review-looking-for"]
+}

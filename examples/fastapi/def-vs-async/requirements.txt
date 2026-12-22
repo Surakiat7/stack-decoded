@@ -1,0 +1,4 @@
+fastapi>=0.168
+httpx>=0.29
+pytest>=9.2
+anyio>=4.16

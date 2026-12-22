@@ -1,0 +1,18 @@
+node_modules
+.output
+.vinxi
+.tanstack
+dist
+coverage
+test-results
+playwright-report
+src/paraglide
+src/generated
+*.log
+.env
+.env.*
+!.env.example
+
+# local artefacts
+build.log.tmp
+*.tmp.mjs

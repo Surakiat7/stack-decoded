@@ -1,0 +1,7 @@
+[
+  {
+    "href": "/lab/task-claim",
+    "title": { "th": "ห้องทดลอง: สองคนกดรับงานเดียวกัน", "en": "Lab: two people claim the same task" },
+    "keys": ["รับงานพร้อมกัน", "กดรับงานพร้อมกัน", "claim", "race condition", "409", "Read Committed", "assignee_id IS NULL", "เขียนทับ", "lost update"]
+  }
+]

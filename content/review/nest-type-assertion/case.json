@@ -1,0 +1,64 @@
+{
+  "id": "nest-type-assertion",
+  "track": "nestjs",
+  "title": {
+    "th": "รับ body ด้วย any แล้ว as เป็น DTO",
+    "en": "Taking the body as any and asserting it to the DTO"
+  },
+  "rule": {
+    "th": "POST /tasks รับเฉพาะ title เป็นข้อความยาว 1–80 ตัวหลังตัดช่องว่าง ข้อมูลผิดกติกาหรือมีฟิลด์ส่วนเกินต้องได้ 422 สำเร็จได้ 201 พร้อมรหัสจากระบบ แอปติดตั้ง ValidationPipe ที่ตั้งตามสัญญาไว้ทั้งแอปแล้ว",
+    "en": "POST /tasks accepts only title: a string of 1–80 characters after trimming. Invalid data or extra fields must get 422; success gets 201 with a server id. The app already installs a contract-configured ValidationPipe globally."
+  },
+  "authorNote": {
+    "th": "ปรับ controller ให้ตอบข้อความ error ที่อ่านง่ายเมื่อไม่มี title แทนการโยน exception และเก็บฟิลด์จาก DTO ทั้งหมดเพื่อรองรับฟิลด์ใหม่ในอนาคต type ยังเป็น CreateTaskDto ผ่าน typecheck",
+    "en": "Refactored the controller to return a friendly error message when title is missing instead of throwing, and to keep all DTO fields so future fields work without changes. It's still typed as CreateTaskDto and passes typecheck."
+  },
+  "file": "src/tasks.controller.ts",
+  "language": "typescript",
+  "before": "before.ts",
+  "after": "after.ts",
+  "expectedDecision": "request-changes",
+  "keyLines": [10, 11, 13, 15],
+  "explanation": {
+    "th": "บรรทัด 10 ประกาศ body เป็น any ทำให้ ValidationPipe ไม่รู้ว่าต้องตรวจกับคลาสไหน จึงข้ามการตรวจไปเลย แม้จะติดตั้ง pipe ไว้ทั้งแอปก็ตาม บรรทัด 11 ใช้ as บอก TypeScript ว่าเป็น CreateTaskDto แต่ไม่มีการตรวจตอนรัน typecheck ผ่านจึงไม่ได้แปลว่าข้อมูลถูก บรรทัด 13 ตอบ error ด้วยสถานะ 201 ผิดสัญญาที่กำหนด 422 บรรทัด 15 กระจาย dto ทั้งก้อนลงงาน ฟิลด์ใดก็ตามที่ผู้ใช้ส่งมา เช่น isAdmin หรือ done ถูกบันทึกตรง ๆ เทสต์ที่รันจริงยืนยันทั้งสามเรื่อง ทางแก้คือกลับไปใช้ @Body() body: CreateTaskDto และเลือกฟิลด์ที่จะบันทึกเอง ส่วนข้อความ error ให้ปรับที่ exception filter หรือ exceptionFactory ของ pipe",
+    "en": "Line 10 types body as any, so ValidationPipe has no class to validate against and skips validation entirely, even with a global pipe. Line 11 uses as to tell TypeScript it's a CreateTaskDto, but nothing is checked at run time: passing typecheck says nothing about the data. Line 13 returns an error with status 201, breaking the 422 contract. Line 15 spreads the whole dto into the task, so anything the client sends (isAdmin, done…) is stored. A recorded test run confirms all three. Fix: go back to @Body() body: CreateTaskDto and pick the fields to store explicitly; customise error messages with an exception filter or the pipe's exceptionFactory."
+  },
+  "evidence": [
+    { "th": "เทสต์ที่ส่ง title เป็นตัวเลขและแนบฟิลด์ส่วนเกินผ่านเส้นทางจริง แล้วตรวจทั้งสถานะและข้อมูลที่บันทึก", "en": "A test that sends a numeric title and extra fields through the real route and checks both the status and what was stored" },
+    { "th": "ยืนยันว่า ValidationPipe ทำงานกับพารามิเตอร์นี้จริง ไม่ใช่แค่ติดตั้งไว้ทั้งแอป", "en": "Confirmation that ValidationPipe actually runs for this parameter, not just that it’s installed globally" },
+    { "th": "ถ้าต้องการข้อความ error ที่อ่านง่าย ขอดูว่ายังตอบ 422 ตามสัญญา", "en": "If friendlier error messages are the goal, evidence that responses are still 422 per the contract" }
+  ],
+  "missingTest": {
+    "label": { "th": "เทสต์ที่พิสูจน์ว่าข้อมูลผิดหลุดเข้าไปได้", "en": "Tests that prove invalid data gets in" },
+    "file": "missing-test.ts",
+    "language": "typescript"
+  },
+  "testStatus": "recorded-locally",
+  "modelComments": [
+    {
+      "line": 10,
+      "severity": "blocker",
+      "th": "พอเป็น any แล้ว ValidationPipe ไม่รู้ว่าต้องตรวจกับคลาสไหน เลยข้ามไปเลยครับ ลองส่ง { title: 42 } ดูได้ จะได้ 201 ช่วยกลับไปใช้ body: CreateTaskDto ได้ไหมครับ",
+      "en": "With any, ValidationPipe has no class to validate against, so it skips. Sending { title: 42 } gets 201. Could we go back to body: CreateTaskDto?"
+    },
+    {
+      "line": 11,
+      "severity": "question",
+      "th": "as ตรงนี้ไม่ได้ตรวจอะไรตอนรันใช่ไหมครับ ถ้าใช่ typecheck ที่ผ่านก็ไม่ได้ยืนยันว่า body ถูกต้อง",
+      "en": "This as doesn't check anything at run time, right? If so, a passing typecheck doesn't tell us the body is valid."
+    },
+    {
+      "line": 13,
+      "severity": "blocker",
+      "th": "ตอบ error แต่สถานะยังเป็น 201 ไคลเอนต์จะเข้าใจว่าสร้างสำเร็จ สัญญากำหนด 422 ถ้าอยากได้ข้อความที่อ่านง่าย ปรับที่ exceptionFactory ของ pipe แทนได้ครับ",
+      "en": "This returns an error with status 201, so clients will think it succeeded. The contract says 422. For friendlier messages, the pipe's exceptionFactory is the place."
+    },
+    {
+      "line": 15,
+      "severity": "blocker",
+      "th": "...dto จะบันทึกทุกฟิลด์ที่ผู้ใช้ส่งมา รวมถึง done หรือ isAdmin เลือกฟิลด์เองแบบ { title: body.title } ปลอดภัยกว่าครับ",
+      "en": "...dto stores every field the client sends, including done or isAdmin. Picking fields explicitly, like { title: body.title }, is safer."
+    }
+  ],
+  "sources": ["nest-validation", "ts-narrowing", "rfc9110-422", "google-review-looking-for"]
+}

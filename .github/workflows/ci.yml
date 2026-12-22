@@ -1,0 +1,96 @@
+# Checks the site and every runnable example. No Docker: each job installs the
+# toolchain it needs, and the PostgreSQL job uses the server preinstalled on
+# GitHub's Ubuntu runners.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm content:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm perf:check
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: cargo test + clippy
+        run: |
+          for dir in examples/rust/hello-cargo examples/rust/task-desk-basics examples/rust/review-clone-everywhere; do
+            (cd "$dir" && cargo test && cargo clippy --all-targets -- -D warnings)
+          done
+      - name: hello-cargo prints Hello, world!
+        run: cd examples/rust/hello-cargo && test "$(cargo run -q)" = "Hello, world!"
+      - name: compile-fail examples fail with the expected error code
+        run: scripts/check-compile-fail.sh
+
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - run: cd examples/go/context-cancel && go vet ./... && go test -race ./...
+
+  dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: cd examples/csharp/OptimisticConcurrency && dotnet test
+
+  fastapi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: cd examples/fastapi/def-vs-async && pip install -r requirements.txt && pytest -v
+
+  nestjs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: cd examples/nestjs/task-api && npm ci && npm test
+
+  postgresql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Start the runner's PostgreSQL and create a throwaway database
+        run: |
+          sudo systemctl start postgresql.service
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres';"
+          sudo -u postgres createdb claim_test
+      - run: cd examples/postgresql/claim-race && npm ci && npm test
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/claim_test

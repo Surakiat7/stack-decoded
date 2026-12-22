@@ -1,0 +1,37 @@
+[
+  {
+    "id": "rust-install-predict",
+    "kind": "predict",
+    "question": {
+      "th": "เพิ่งติดตั้ง rustup เสร็จในหน้าต่าง terminal เดิม พิมพ์ cargo --version แล้วขึ้นว่าไม่รู้จักคำสั่ง สาเหตุที่น่าจะเป็นที่สุดคืออะไร?",
+      "en": "You just finished installing rustup in the same terminal window. cargo --version says the command isn't found. What's the most likely cause?"
+    },
+    "options": [
+      { "id": "path", "label": { "th": "terminal เดิมยังไม่ได้โหลด PATH ใหม่ ต้องเปิดหน้าต่างใหม่", "en": "The old terminal hasn't picked up the new PATH; open a new window" }, "correct": true, "why": { "th": "ตัวติดตั้งเพิ่มโฟลเดอร์ของ Cargo ลงใน PATH แต่ terminal ที่เปิดค้างไว้ยังใช้ค่าเก่า เปิดหน้าต่างใหม่แล้วลองอีกรอบ", "en": "The installer adds Cargo's folder to PATH, but a terminal that was already open still uses the old value. Open a new one and retry." } },
+      { "id": "broken", "label": { "th": "การติดตั้งพัง ต้องถอนแล้วติดตั้งใหม่", "en": "The install is broken; uninstall and reinstall" }, "correct": false, "why": { "th": "เป็นไปได้แต่ไม่ใช่สาเหตุแรกที่ควรสงสัย เช็ก PATH ก่อนจะเร็วกว่ามาก", "en": "Possible, but not the first suspect. Checking PATH is much faster." } },
+      { "id": "linker", "label": { "th": "ยังไม่ได้ติดตั้ง linker", "en": "The linker isn't installed yet" }, "correct": false, "why": { "th": "ถ้าขาด linker คำสั่ง cargo ยังเรียกได้ แต่จะไปพังตอนคอมไพล์ ไม่ใช่ตอนเรียก cargo --version", "en": "A missing linker fails at compile time. cargo itself would still run." } }
+    ],
+    "hints": [
+      { "th": "คำสั่งไม่ถูกพบ มักเกี่ยวกับว่า shell หาโปรแกรมเจอที่ไหน", "en": "‘Command not found’ is about where the shell looks for programs." },
+      { "th": "ตัวติดตั้งแก้ค่า PATH ให้ แต่ใครบ้างที่เห็นค่าใหม่ทันที?", "en": "The installer updates PATH, but who sees the new value immediately?" }
+    ]
+  },
+  {
+    "id": "rust-install-check-run",
+    "kind": "practice",
+    "question": {
+      "th": "คุณกำลังแก้โค้ดถี่ ๆ และอยากรู้แค่ว่าโค้ดยังคอมไพล์ผ่านไหม คำสั่งไหนเหมาะที่สุด?",
+      "en": "You're editing code in quick loops and only want to know whether it still compiles. Which command fits best?"
+    },
+    "options": [
+      { "id": "check", "label": { "th": "cargo check", "en": "cargo check" }, "correct": true, "why": { "th": "ตรวจว่าคอมไพล์ผ่านไหมโดยข้ามขั้นสร้างไฟล์โปรแกรม จึงมักเร็วกว่า cargo build", "en": "It checks the code compiles but skips producing an executable, so it's usually faster than cargo build." } },
+      { "id": "run", "label": { "th": "cargo run", "en": "cargo run" }, "correct": false, "why": { "th": "ได้คำตอบเหมือนกัน แต่ต้องสร้างไฟล์โปรแกรมแล้วรันด้วย เกินกว่าที่ต้องการ", "en": "It answers the question too, but it also builds an executable and runs it — more than you need." } },
+      { "id": "build-release", "label": { "th": "cargo build --release", "en": "cargo build --release" }, "correct": false, "why": { "th": "build แบบ optimize ใช้เวลานานที่สุด เหมาะตอนวัดความเร็วหรือส่งขึ้นใช้งาน", "en": "An optimised build takes the longest. It's for benchmarking or shipping." } },
+      { "id": "rustc-version", "label": { "th": "rustc --version", "en": "rustc --version" }, "correct": false, "why": { "th": "บอกแค่รุ่นของคอมไพเลอร์ ไม่ได้ตรวจโค้ดของคุณเลย", "en": "It only prints the compiler version. Your code isn't checked at all." } }
+    ],
+    "hints": [
+      { "th": "อะไรคืองานที่ไม่จำเป็นถ้าแค่อยากรู้ว่าคอมไพล์ผ่าน?", "en": "Which work is unnecessary if you only want to know it compiles?" },
+      { "th": "ดูขั้นที่ Rust Book บอกว่า cargo check ข้ามไป", "en": "Look at which step the Rust Book says cargo check skips." }
+    ]
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "id": "postgres-check-then-write",
+  "track": "postgresql",
+  "title": {
+    "th": "ตรวจว่างานว่างแล้วค่อยเขียน",
+    "en": "Check the task is free, then write"
+  },
+  "rule": {
+    "th": "ผู้มีสิทธิ์ในโปรเจกต์รับงานที่ยังว่างได้ครั้งเดียว คนแรกที่รับต้องไม่ถูกเขียนทับ คนที่รับไม่ทันได้ 409 ส่วนงานที่ไม่มีหรืออยู่นอกโปรเจกต์ได้ 404 ฐานข้อมูลคือ PostgreSQL ระดับ Read Committed",
+    "en": "An authorized project member can claim an unassigned task once. The first claim must never be overwritten. A late claimer gets 409; a missing task or one outside the project gets 404. The database is PostgreSQL at Read Committed."
+  },
+  "authorNote": {
+    "th": "เพิ่ม claimTask: อ่านงานก่อน ถ้าไม่พบตอบ 404 ถ้ามีคนรับแล้วตอบ 409 ไม่งั้นก็อัปเดตเป็นผู้รับ ใช้ parameterized query ทั้งหมด เทสต์ทั้งสามกรณีผ่าน",
+    "en": "Adds claimTask: read the task first; 404 if missing, 409 if already assigned, otherwise set the assignee. All queries are parameterized. Tests for all three cases pass."
+  },
+  "file": "src/tasks/claim-task.ts",
+  "language": "typescript",
+  "before": "before.ts",
+  "after": "after.ts",
+  "expectedDecision": "request-changes",
+  "keyLines": [12, 15],
+  "explanation": {
+    "th": "บรรทัด 12 ตรวจจากค่าที่อ่านมาก่อน แต่บรรทัด 15 เขียนโดยไม่ตรวจซ้ำ ถ้าสองคำขอมาพร้อมกัน ทั้งคู่อ่านได้ NULL แล้วผ่านบรรทัด 12 ทั้งคู่ คำขอที่สองจะรอล็อก แล้วเขียนทับหลังคนแรก commit เพราะ WHERE ตรวจแค่ id กับ project_id ทั้งคู่ได้ 200 แต่คนแรกเสียงาน เทสต์ที่ส่งทีละคำขอจับไม่ได้ ทางแก้คือใส่ AND assignee_id IS NULL ใน UPDATE แล้วถ้าได้ 0 แถว ค่อยอ่านซ้ำแบบจำกัดขอบเขตโปรเจกต์เพื่อเลือก 409 หรือ 404 การครอบด้วย BEGIN/COMMIT อย่างเดียวไม่พอ เพราะ SELECT ธรรมดาไม่ได้ล็อกแถว",
+    "en": "Line 12 decides from a value read earlier, and line 15 writes without re-checking it. Two concurrent requests both read NULL and both pass line 12. The second waits for the row lock, then overwrites after the first commits, because the WHERE only checks id and project_id. Both get 200, and the first claimer silently loses the task. One-request-at-a-time tests can’t see it. Fix: add AND assignee_id IS NULL to the UPDATE; on zero rows, do a project-scoped read to choose 409 or 404. Wrapping it in BEGIN/COMMIT alone doesn’t help, because a plain SELECT doesn’t lock the row."
+  },
+  "evidence": [
+    { "th": "เทสต์ที่ใช้สอง connection และบังคับลำดับให้คำขอที่สองรอล็อก แล้วอ่านเจ้าของงานกลับมาหลัง commit", "en": "A test with two connections that forces the second to wait on the lock, then reads the owner back after commit" },
+    { "th": "ระบุว่าตรวจสิทธิ์สมาชิกโปรเจกต์ของ actorId ที่ไหน ก่อนเรียกฟังก์ชันนี้", "en": "Where actorId’s project membership is checked before this function runs" },
+    { "th": "วิธีแยก 0 แถวว่าเป็น ‘มีคนรับแล้ว’ หรือ ‘ไม่มีงาน/ไม่มีสิทธิ์เห็น’ โดยไม่เปิดเผยงานของโปรเจกต์อื่น", "en": "How zero rows is told apart as ‘already claimed’ versus ‘missing / not visible’ without leaking other projects’ tasks" }
+  ],
+  "missingTest": {
+    "label": { "th": "เทสต์สอง connection ที่พิสูจน์การเขียนทับ", "en": "A two-connection test that proves the overwrite" },
+    "file": "missing-test.js",
+    "language": "typescript"
+  },
+  "testStatus": "not-run",
+  "modelComments": [
+    {
+      "line": 12,
+      "severity": "question",
+      "th": "ค่าที่ตรวจบรรทัดนี้อ่านมาก่อนการเขียน ระหว่างนั้นมีคนอื่นรับงานได้ไหมครับ ถ้าได้ อะไรกันไม่ให้บรรทัด 15 เขียนทับ",
+      "en": "This check uses a value read before the write. Could someone else claim the task in between? If so, what stops line 15 from overwriting them?"
+    },
+    {
+      "line": 15,
+      "severity": "blocker",
+      "th": "ถ้าสองคนเห็นงานว่างพร้อมกัน คำขอหลังจะเขียนทับคนแรกได้ ช่วยย้ายเงื่อนไขมาไว้ใน UPDATE (AND assignee_id IS NULL) แล้วเพิ่มเทสต์สองคำขอที่อ่านเจ้าของกลับมาตรวจได้ไหมครับ",
+      "en": "If two people see the task as free at once, the later request overwrites the first. Could we check for a null assignee in the UPDATE itself (AND assignee_id IS NULL) and cover the race with a two-request test that reads the owner back?"
+    }
+  ],
+  "labLink": "/lab/task-claim?mode=old&step=lock",
+  "sources": ["pg-read-committed", "pg-update", "rfc9110-409", "google-review-looking-for"]
+}

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "rust-borrowing-predict",
+    "kind": "predict",
+    "question": {
+      "th": "โค้ดนี้จะเกิดอะไรขึ้น?",
+      "en": "What happens with this code?"
+    },
+    "code": { "language": "rust", "source": "let mut titles = vec![String::from(\"Review checkout\")];\nlet first = &titles[0];\ntitles.push(String::from(\"Ship release\"));\nprintln!(\"{first}\");" },
+    "options": [
+      { "id": "prints", "label": { "th": "พิมพ์ Review checkout", "en": "Prints Review checkout" }, "correct": false, "why": { "th": "ภาษาที่มี GC มักพิมพ์ได้ แต่ Rust ไม่ยอมให้แก้ Vec ระหว่างที่ยังมีคนยืมอ่านอยู่", "en": "A garbage-collected language would probably print it, but Rust won’t let you modify the Vec while a read borrow is alive." } },
+      { "id": "e0502", "label": { "th": "คอมไพล์ไม่ผ่าน เพราะยืมแบบแก้ได้ระหว่างที่ยังยืมอ่านอยู่", "en": "Compile error: a mutable borrow while an immutable one is alive" }, "correct": true, "why": { "th": "first ยังถูกใช้หลัง push การยืมอ่านจึงยังไม่จบ แต่ push ต้องการ &mut คอมไพเลอร์รายงาน E0502", "en": "first is used after push, so its read borrow is still alive, but push needs &mut. The compiler reports E0502." } },
+      { "id": "panic", "label": { "th": "รันได้แต่ panic ตอน push", "en": "It runs but panics on push" }, "correct": false, "why": { "th": "Rust ตรวจเรื่องการยืมตอนคอมไพล์ ไม่มีการตรวจตอนรันสำหรับกรณีนี้", "en": "Borrow rules are checked at compile time; there is no runtime check for this case." } }
+    ],
+    "hints": [
+      { "th": "push อาจทำให้ Vec ย้ายข้อมูลไปที่ใหม่ แล้ว first จะชี้ไปที่ไหน?", "en": "push may move the Vec’s data. Where would first point then?" },
+      { "th": "การยืมมีชีวิตอยู่ถึงบรรทัดสุดท้ายที่ใช้มัน", "en": "A borrow lives until the last line that uses it." }
+    ]
+  },
+  {
+    "id": "rust-borrowing-fix",
+    "kind": "practice",
+    "question": {
+      "th": "rename ต้องเปลี่ยนชื่องานที่อยู่ในลิสต์ ควรรับพารามิเตอร์แบบไหน?",
+      "en": "rename must change the title of a task stored in the list. Which parameter type fits?"
+    },
+    "code": { "language": "rust", "source": "fn rename(task: ???, new_title: &str) {\n    task.title.clear();\n    task.title.push_str(new_title.trim());\n}" },
+    "options": [
+      { "id": "value", "label": { "th": "task: Task", "en": "task: Task" }, "correct": false, "why": { "th": "รับแบบเป็นเจ้าของจะย้ายงานออกจากลิสต์ แก้แล้วก็ต้องส่งคืนและใส่กลับ ซับซ้อนเกินจำเป็น", "en": "Taking ownership moves the task out of the list; you’d have to return it and put it back. More work than needed." } },
+      { "id": "shared", "label": { "th": "task: &Task", "en": "task: &Task" }, "correct": false, "why": { "th": "ยืมแบบอ่านอย่างเดียว เรียก clear() หรือ push_str() ไม่ได้ คอมไพเลอร์จะปฏิเสธ", "en": "A read-only borrow can’t call clear() or push_str(); the compiler rejects it." } },
+      { "id": "mut", "label": { "th": "task: &mut Task", "en": "task: &mut Task" }, "correct": true, "why": { "th": "ยืมแบบแก้ได้ แก้ในที่เดิมโดยไม่ย้ายงานออกจากลิสต์ ระหว่างนั้นห้ามใครยืมงานนี้ซ้อน", "en": "A mutable borrow edits in place without moving the task out of the list, and nobody else can borrow it meanwhile." } },
+      { "id": "clone", "label": { "th": "task: Task แล้วเรียก rename(task.clone(), …)", "en": "task: Task, called as rename(task.clone(), …)" }, "correct": false, "why": { "th": "แก้ที่สำเนา งานในลิสต์ไม่เปลี่ยน เป็นบั๊กแบบเดียวกับในห้องรีวิว", "en": "That edits a copy; the stored task never changes — the same bug as in the review room." } }
+    ],
+    "hints": [
+      { "th": "ฟังก์ชันนี้ต้องแก้ค่า แต่ไม่ต้องเก็บค่าไว้หลังจบ", "en": "This function changes the value but doesn’t keep it afterwards." },
+      { "th": "ดูชื่อเมธอดที่เรียก: clear และ push_str ต้องการสิทธิ์แบบไหน?", "en": "Look at the methods: what access do clear and push_str need?" }
+    ]
+  },
+  {
+    "id": "rust-borrowing-recall",
+    "kind": "review",
+    "question": {
+      "th": "find_by_id คืน Option<&Task> ถ้าไม่พบงานจะเกิดอะไรขึ้น?",
+      "en": "find_by_id returns Option<&Task>. What happens when the task isn’t found?"
+    },
+    "options": [
+      { "id": "none", "label": { "th": "คืน None ให้คนเรียกตัดสินใจเอง", "en": "It returns None and the caller decides" }, "correct": true, "why": { "th": "Option บังคับให้คนเรียกจัดการกรณีไม่พบ เช่น ตอบ 404 แทนที่โปรแกรมจะพัง", "en": "Option forces the caller to handle ‘not found’, for example by returning 404 instead of crashing." } },
+      { "id": "panic", "label": { "th": "panic ทันที", "en": "It panics immediately" }, "correct": false, "why": { "th": "จะ panic ก็ต่อเมื่อคนเรียกใช้ .unwrap() กับ None ตัวฟังก์ชันเองไม่ panic", "en": "Only if the caller calls .unwrap() on None. The function itself doesn’t panic." } },
+      { "id": "dangling", "label": { "th": "คืนตัวอ้างอิงที่ชี้ไปที่ว่าง", "en": "It returns a reference pointing at nothing" }, "correct": false, "why": { "th": "Rust ไม่มีตัวอ้างอิงที่ชี้ไปที่ว่าง (null reference) ตัวอ้างอิงต้องชี้ไปที่ค่าที่มีอยู่จริงเสมอ", "en": "Rust has no null references; a reference must always point at a live value." } }
+    ],
+    "hints": [
+      { "th": "ดูชนิดของค่าที่คืน", "en": "Look at the return type." },
+      { "th": "Option มีสองแบบ: Some(ค่า) กับ None", "en": "Option has two cases: Some(value) and None." }
+    ]
+  }
+]

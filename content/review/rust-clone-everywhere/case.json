@@ -1,0 +1,58 @@
+{
+  "id": "rust-clone-everywhere",
+  "track": "rust",
+  "title": {
+    "th": "แก้ error ownership ด้วย clone ทุกจุด",
+    "en": "Fixing ownership errors with clone everywhere"
+  },
+  "rule": {
+    "th": "เมื่อปิดงาน ต้องเปลี่ยน done ของงานในลิสต์เป็น true บันทึกชื่องานลง history (ซึ่งอยู่นานกว่าลิสต์งาน) และคืนข้อความ audit ถ้าไม่พบงาน ห้ามเปลี่ยนอะไรเลย",
+    "en": "Completing a task must set done = true on the task in the list, record its title in history (which outlives the task list), and return an audit line. If the task isn't found, nothing changes."
+  },
+  "authorNote": {
+    "th": "แก้ error คอมไพล์ทั้งหมดในฟังก์ชัน complete ด้วยการ clone ค่าที่ถูกยืม ตอนนี้ cargo build ผ่าน และเทสต์ที่ตรวจข้อความ audit กับ history ผ่านทั้งหมด",
+    "en": "Fixed all compile errors in complete by cloning the borrowed values. cargo build passes and the tests that check the audit line and history all pass."
+  },
+  "file": "src/tasks.rs",
+  "language": "rust",
+  "before": "before.rs",
+  "after": "after.rs",
+  "expectedDecision": "request-changes",
+  "keyLines": [14, 17],
+  "explanation": {
+    "th": "บรรทัด 14 clone งานออกมาก่อนแก้ done = true จึงไปแก้ที่สำเนา งานในลิสต์ไม่เปลี่ยน ผิดกฎข้อแรกตรง ๆ แต่เทสต์ของผู้เสนอตรวจแค่ค่าที่คืนกับ history จึงไม่เห็น ทางแก้คือใช้ iter_mut() เพื่อยืมแบบแก้ได้ บรรทัด 16 clone ชื่อลง history ถูกแล้ว เพราะ history ต้องมีข้อมูลของตัวเองที่อยู่ได้นานกว่าลิสต์ ส่วนบรรทัด 17 clone เกินจำเป็น ให้ audit_line รับ &str แทน ข้อนี้เป็น suggestion ไม่ใช่ blocker",
+    "en": "Line 14 clones the task before setting done = true, so the copy is updated and the task in the list never changes — a direct violation of the first rule. The author's tests only check the return value and history, so they can't see it. Fix: borrow mutably with iter_mut(). Line 16's clone into history is correct: history needs its own data that outlives the list. Line 17's clone is unnecessary; audit_line should take &str. That one is a suggestion, not a blocker."
+  },
+  "evidence": [
+    { "th": "เทสต์ที่อ่านลิสต์งานกลับมาหลังเรียก complete แล้วตรวจว่า done เป็น true", "en": "A test that reads the task list back after complete and asserts done is true" },
+    { "th": "เหตุผลว่าทำไมแต่ละ clone ต้องมีเจ้าของชุดใหม่ ถ้าไม่มีเหตุผลก็ควรเปลี่ยนเป็นการยืม", "en": "A reason each clone needs a second owner; without one, it should be a borrow" },
+    { "th": "ถ้าใครอ้างว่า clone ไม่กระทบประสิทธิภาพหรือช้า ให้ขอผลวัด ไม่ใช่การคาดเดา", "en": "If anyone claims the clones do or don't matter for speed, ask for a measurement, not a guess" }
+  ],
+  "missingTest": {
+    "label": { "th": "เทสต์ที่จับบั๊กบรรทัด 14 ได้", "en": "A test that catches the line 14 bug" },
+    "file": "missing-test.rs",
+    "language": "rust"
+  },
+  "testStatus": "not-run",
+  "modelComments": [
+    {
+      "line": 14,
+      "severity": "blocker",
+      "th": "บรรทัดนี้ clone งานก่อนแก้ done เลยแก้ที่สำเนา งานในลิสต์ยังเป็น done = false ผิดกฎข้อแรก ช่วยเปลี่ยนเป็น tasks.iter_mut().find(...) แล้วเพิ่มเทสต์ที่อ่านลิสต์กลับมาตรวจ done ได้ไหมครับ",
+      "en": "This clones the task before setting done, so only the copy changes and the stored task stays done = false. Could we use tasks.iter_mut().find(...) and add a test that reads the list back and checks done?"
+    },
+    {
+      "line": 16,
+      "severity": "nit",
+      "th": "clone ตรงนี้โอเคครับ history ต้องอยู่นานกว่าลิสต์งาน เลยต้องมีชื่อของตัวเอง แนะนำใส่คอมเมนต์สั้น ๆ ว่าตั้งใจ จะได้ไม่มีคนมาลบทีหลัง",
+      "en": "This clone is fine — history outlives the task list, so it needs its own copy. A short comment saying it's intentional would stop someone 'optimising' it away later."
+    },
+    {
+      "line": 17,
+      "severity": "suggestion",
+      "th": "audit_line แค่อ่านชื่อ เปลี่ยนให้รับ &str แล้วส่ง &task.title ได้ไหมครับ จะได้ไม่ต้องจองหน่วยความจำทุกครั้งที่ปิดงาน",
+      "en": "audit_line only reads the title. Could it take &str so we pass &task.title and skip an allocation on every completion?"
+    }
+  ],
+  "sources": ["rust-book-borrowing", "rust-book-ownership", "google-review-looking-for"]
+}

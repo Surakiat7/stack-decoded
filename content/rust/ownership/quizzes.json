@@ -1,0 +1,57 @@
+[
+  {
+    "id": "rust-ownership-predict",
+    "kind": "predict",
+    "question": {
+      "th": "ถ้าเอา // หน้าบรรทัดสุดท้ายออก แล้วสั่ง cargo run จะเห็นอะไร?",
+      "en": "If you remove the // on the last line and run cargo run, what do you see?"
+    },
+    "code": { "language": "rust", "source": "fn main() {\n    let title = String::from(\"Review checkout\");\n    let task_title = title;\n    println!(\"{task_title}\");\n    // println!(\"{title}\");\n}" },
+    "options": [
+      { "id": "prints-twice", "label": { "th": "พิมพ์ Review checkout สองครั้ง", "en": "Review checkout printed twice" }, "correct": false, "why": { "th": "จะเป็นแบบนี้ได้ก็ต่อเมื่อการกำหนดค่าคัดลอก String ทั้งก้อน แต่ Rust ย้ายความเป็นเจ้าของแทน title จึงใช้ต่อไม่ได้", "en": "That would only happen if assignment copied the String. Rust moves it instead, so title is no longer usable." } },
+      { "id": "prints-once-then-panics", "label": { "th": "พิมพ์หนึ่งครั้ง แล้ว panic ตอนบรรทัดสุดท้าย", "en": "Prints once, then panics on the last line" }, "correct": false, "why": { "th": "Rust จับเรื่องนี้ตอนคอมไพล์ ไม่ใช่ตอนรัน โปรแกรมจึงไม่ได้เริ่มรันเลย", "en": "Rust catches this at compile time, not at run time. The program never starts." } },
+      { "id": "compile-error", "label": { "th": "คอมไพล์ไม่ผ่าน ไม่มีบรรทัดไหนถูกพิมพ์", "en": "It fails to compile, so nothing prints" }, "correct": true, "why": { "th": "let task_title = title; ย้ายความเป็นเจ้าของไปแล้ว พอใช้ title อีกรอบก็เจอ error[E0382] และไม่มีโปรแกรมให้รัน", "en": "let task_title = title; moved ownership. Using title again is error[E0382], so there is no program to run." } },
+      { "id": "prints-empty", "label": { "th": "บรรทัดที่สองพิมพ์ข้อความว่าง", "en": "The second line prints an empty string" }, "correct": false, "why": { "th": "Rust ไม่ยอมให้อ่านตัวแปรที่ถูกย้ายไปแล้ว จึงไม่มีทางได้ค่าว่างหรือค่าขยะ", "en": "Rust never lets you read a moved-from variable, so you can't get an empty or garbage value." } }
+    ],
+    "hints": [
+      { "th": "String เก็บข้อความไว้ใน heap ถ้าคัดลอกแค่ตัวชี้ จะมีสองตัวแปรชี้ข้อมูลก้อนเดียวกัน", "en": "A String's text lives on the heap. Copying only the pointer would leave two variables pointing at the same data." },
+      { "th": "ลองนึกว่า error แบบนี้ถูกตรวจเจอตอนไหน ตอนคอมไพล์หรือตอนรัน", "en": "Think about when this is checked: at compile time or at run time?" }
+    ]
+  },
+  {
+    "id": "rust-ownership-fix",
+    "kind": "practice",
+    "question": {
+      "th": "save แค่อ่านความยาวของชื่อ อยากให้ทั้งสองบรรทัดพิมพ์ได้ตามลำดับเดิม และไม่จองหน่วยความจำเพิ่ม ควรแก้แบบไหน?",
+      "en": "save only reads the title's length. You want both lines to print, in the same order, without an extra allocation. What should change?"
+    },
+    "code": { "language": "rust", "source": "fn save(title: String) -> usize {\n    title.len()\n}\n\nfn main() {\n    let title = String::from(\"Review checkout\");\n    let bytes = save(title);\n    println!(\"{bytes} bytes\");\n    println!(\"saved {title}\");\n}" },
+    "options": [
+      { "id": "borrow-str", "label": { "th": "เปลี่ยนเป็น fn save(title: &str) แล้วเรียก save(&title)", "en": "Change to fn save(title: &str) and call save(&title)" }, "correct": true, "why": { "th": "save แค่อ่าน การยืมก็พอแล้ว title ยังเป็นเจ้าของอยู่ ใช้ต่อได้ และไม่มีการคัดลอกข้อความ", "en": "save only reads, so borrowing is enough. title keeps ownership, stays usable, and nothing is copied." } },
+      { "id": "clone", "label": { "th": "เรียก save(title.clone())", "en": "Call save(title.clone())" }, "correct": false, "why": { "th": "คอมไพล์ผ่านและพิมพ์ถูก แต่จองหน่วยความจำใหม่แล้วคัดลอกข้อความทั้งก้อน แค่เพื่อให้ save อ่านความยาว ผิดเงื่อนไขที่ห้ามจองเพิ่ม", "en": "It compiles and prints correctly, but it allocates and copies the whole text just so save can read its length. That breaks the no-extra-allocation rule." } },
+      { "id": "mut", "label": { "th": "เปลี่ยนเป็น let mut title", "en": "Make it let mut title" }, "correct": false, "why": { "th": "mut ทำให้แก้ค่าได้ แต่ไม่ได้เปลี่ยนว่าใครเป็นเจ้าของ title ก็ยังถูกย้ายเข้า save อยู่ดี", "en": "mut lets you change the value but not who owns it. title is still moved into save." } },
+      { "id": "reorder", "label": { "th": "ย้าย println!(\"saved {title}\") ขึ้นไปไว้ก่อนเรียก save", "en": "Move println!(\"saved {title}\") above the save call" }, "correct": false, "why": { "th": "คอมไพล์ผ่าน แต่ลำดับข้อความเปลี่ยน และยังพลาดประเด็นว่า save ไม่จำเป็นต้องเป็นเจ้าของตั้งแต่แรก", "en": "It compiles, but the output order changes, and it misses that save never needed ownership." } }
+    ],
+    "hints": [
+      { "th": "ถามตัวเองก่อนว่า หลัง save คืนค่าแล้ว มันต้องเก็บ title ไว้ใช้ต่อไหม", "en": "Ask first: does save need to keep the title after it returns?" },
+      { "th": "ฟังก์ชันที่แค่อ่าน String มักรับเป็น &str", "en": "Functions that only read a String usually take &str." }
+    ]
+  },
+  {
+    "id": "rust-ownership-recall",
+    "kind": "review",
+    "question": {
+      "th": "ข้อไหนอธิบาย let b = a; ตอนที่ a เป็น String ได้ถูกที่สุด?",
+      "en": "Which best describes let b = a; when a is a String?"
+    },
+    "options": [
+      { "id": "deep-copy", "label": { "th": "คัดลอกข้อความทั้งหมดไปให้ b", "en": "The whole text is copied into b" }, "correct": false, "why": { "th": "จะคัดลอกข้อความต้องเรียก .clone() เอง Rust ไม่ทำให้อัตโนมัติเพราะมีต้นทุน", "en": "Copying the text takes an explicit .clone(). Rust doesn't do it implicitly because it has a cost." } },
+      { "id": "move", "label": { "th": "คัดลอก ptr, len, capacity ไปที่ b แล้วถือว่า a ใช้ไม่ได้", "en": "ptr, len and capacity are copied to b, and a becomes unusable" }, "correct": true, "why": { "th": "นี่คือ move ข้อความใน heap อยู่ที่เดิม เปลี่ยนแค่เจ้าของ พอ b หมดขอบเขตก็คืนหน่วยความจำครั้งเดียว", "en": "That's a move. The heap text stays where it is; only the owner changes, so it's freed exactly once when b goes out of scope." } },
+      { "id": "shared", "label": { "th": "a กับ b ใช้ข้อความร่วมกันและใช้ได้ทั้งคู่", "en": "a and b share the text and both stay usable" }, "correct": false, "why": { "th": "ถ้าเป็นแบบนั้น ตอนทั้งคู่หมดขอบเขตจะคืนหน่วยความจำก้อนเดียวกันสองครั้ง (double free) ซึ่ง Rust ตั้งใจกันไว้", "en": "Then both would free the same memory at the end of scope (a double free) — exactly what Rust prevents." } }
+    ],
+    "hints": [
+      { "th": "นึกถึงภาพในห้องทดลอง หลังบรรทัดนี้มีข้อมูลใน heap กี่ก้อน", "en": "Picture the lab: how many heap buffers exist after this line?" },
+      { "th": "ตอนจบ main ใครเป็นคนคืนหน่วยความจำ?", "en": "Who frees the memory at the end of main?" }
+    ]
+  }
+]

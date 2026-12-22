@@ -1,0 +1,26 @@
+{
+  "id": "ownership",
+  "track": "rust",
+  "number": 5,
+  "level": 101,
+  "prerequisites": ["rust/install-rust"],
+  "minutes": { "reading": 12, "practice": 15 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["predict-move", "choose-borrow-clone", "fix-e0382"],
+  "examples": [
+    { "id": "ownership-bin", "file": "examples/rust/task-desk-basics/src/bin/ownership.rs", "testId": "cargo-build-ownership-bin" },
+    { "id": "ownership-lib", "file": "examples/rust/task-desk-basics/src/lib.rs", "testId": "cargo-test-task-desk-basics" },
+    { "id": "e0382-move", "file": "examples/rust/task-desk-basics/compile-fail/E0382-use-after-move.rs", "testId": "compile-fail-E0382" },
+    { "id": "e0382-fn", "file": "examples/rust/task-desk-basics/compile-fail/E0382-moved-into-function.rs", "testId": "compile-fail-E0382" }
+  ],
+  "sources": [
+    { "sourceId": "rust-book-ownership", "supports": ["ownership rules", "String layout: ptr, len, capacity", "move vs shallow copy", "E0382 output"] },
+    { "sourceId": "rust-book-borrowing", "supports": ["& creates a reference without taking ownership"] },
+    { "sourceId": "rust-e0382", "supports": ["E0382: value used after move"] }
+  ],
+  "labId": "ownership",
+  "reviewCaseId": "rust-clone-everywhere",
+  "quizId": "rust-ownership-fix",
+  "needsLocalTools": false,
+  "status": "verified"
+}

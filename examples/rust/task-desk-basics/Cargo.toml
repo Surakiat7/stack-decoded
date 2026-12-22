@@ -1,0 +1,7 @@
+[package]
+name = "task-desk-basics"
+version = "0.1.0"
+edition = "2021"
+description = "Task Desk examples for Stack Decoded Rust 101 (lessons 05 and 06)"
+
+[dependencies]

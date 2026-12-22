@@ -1,0 +1,25 @@
+{
+  "id": "context-cancellation",
+  "track": "go",
+  "number": 6,
+  "level": 201,
+  "prerequisites": [],
+  "minutes": { "reading": 12, "practice": 20 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["pass-ctx", "map-ctx-errors", "test-without-sleep"],
+  "examples": [
+    { "id": "store", "file": "examples/go/context-cancel/store.go", "testId": "go-test-race" },
+    { "id": "handler", "file": "examples/go/context-cancel/handler.go", "testId": "go-test-race" },
+    { "id": "tests", "file": "examples/go/context-cancel/handler_test.go", "testId": "go-test-race" }
+  ],
+  "sources": [
+    { "sourceId": "go-context", "supports": ["Done, Err, WithTimeout, WithCancel", "Canceled and DeadlineExceeded errors", "don't store contexts; pass them as the first parameter"] },
+    { "sourceId": "go-http-request-context", "supports": ["server request context is cancelled when the client's connection closes or ServeHTTP returns"] },
+    { "sourceId": "go-cancel-ops", "supports": ["database/sql methods take a context to cancel in-progress queries"] }
+  ],
+  "labId": "go-cancel",
+  "reviewCaseId": "go-background-context",
+  "quizId": "go-ctx-fix",
+  "needsLocalTools": false,
+  "status": "verified"
+}

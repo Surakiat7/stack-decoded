@@ -1,0 +1,28 @@
+{
+  "id": "locks-concurrent-claims",
+  "track": "postgresql",
+  "number": 10,
+  "level": 301,
+  "prerequisites": [],
+  "minutes": { "reading": 15, "practice": 20 },
+  "translations": { "th": "th.md", "en": "en.md" },
+  "objectives": ["predict-overwrite", "guard-the-write", "prove-with-two-connections", "map-zero-rows"],
+  "examples": [
+    { "id": "claim-old", "file": "examples/postgresql/claim-race/sql/claim-check-then-write.sql", "testId": "pg-claim-race" },
+    { "id": "claim-safe", "file": "examples/postgresql/claim-race/sql/claim-guarded.sql", "testId": "pg-claim-race" },
+    { "id": "claim-for-update", "file": "examples/postgresql/claim-race/sql/claim-for-update.sql", "testId": "none-concept" },
+    { "id": "claim-test", "file": "examples/postgresql/claim-race/test/claim.test.js", "testId": "pg-claim-race" }
+  ],
+  "sources": [
+    { "sourceId": "pg-read-committed", "supports": ["each statement sees data committed before it began", "a waiting UPDATE re-evaluates WHERE on the updated row", "a rolled-back first writer lets the waiter proceed on the original row"] },
+    { "sourceId": "pg-update", "supports": ["UPDATE … RETURNING", "row count of an UPDATE"] },
+    { "sourceId": "pg-explicit-locking", "supports": ["row-level locks", "deadlock detection"] },
+    { "sourceId": "pg-select-for-update", "supports": ["SELECT … FOR UPDATE locks the selected rows"] },
+    { "sourceId": "rfc9110-409", "supports": ["409 Conflict semantics"] }
+  ],
+  "labId": "task-claim",
+  "reviewCaseId": "postgres-check-then-write",
+  "quizId": "pg-claim-begin-commit",
+  "needsLocalTools": false,
+  "status": "verified"
+}
