@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Page, PageHeader } from '~/components/layout'
 import { loadGlossary } from '~/lib/content/registry'
 import { isLang, t, useLang, useT } from '~/lib/i18n'
 import { seo } from '~/lib/seo'
@@ -20,20 +21,21 @@ function Glossary() {
   const { entries } = Route.useLoaderData()
   const sorted = [...entries].sort((a, b) => a[lang].term.localeCompare(b[lang].term, lang))
   return (
-    <div className="page-narrow glossary">
-      <h1>{T.glossary_title()}</h1>
-      <p className="lead">{T.glossary_lead()}</p>
-      <dl>
+    <Page width="prose">
+      <PageHeader title={T.glossary_title()} lead={T.glossary_lead()} />
+      <dl className="border-t border-input">
         {sorted.map((g) => (
-          <div key={g.id}>
-            <dt id={g.id}>
-              {g[lang].term}
-              <small lang={other}>{g[other].term}</small>
+          <div key={g.id} id={g.id} className="scroll-mt-24 border-b py-5 target:bg-accent/60 target:px-3">
+            <dt className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span className="text-heading">{g[lang].term}</span>
+              <span lang={other} className="text-meta">
+                {g[other].term}
+              </span>
             </dt>
-            <dd>{g[lang].def}</dd>
+            <dd className="mt-1 text-subtle">{g[lang].def}</dd>
           </div>
         ))}
       </dl>
-    </div>
+    </Page>
   )
 }

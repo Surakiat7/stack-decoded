@@ -1,23 +1,26 @@
 import { Link, type ErrorComponentProps } from '@tanstack/react-router'
+import { Button } from '@/components/ui/button'
+import { Page, PageHeader } from '~/components/layout'
 import { useLang, useT } from '~/lib/i18n'
 
 export function NotFound() {
   const T = useT()
   const lang = useLang()
   return (
-    <div className="page-narrow">
-      <p className="eyebrow">404</p>
-      <h1>{T.not_found_title()}</h1>
-      <p className="lead">{T.not_found_body()}</p>
-      <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <Link className="btn btn-primary" to="/$lang/learn" params={{ lang }}>
-          {T.nav_learn()}
-        </Link>
-        <Link className="btn" to="/$lang/search" params={{ lang }}>
-          {T.nav_search()}
-        </Link>
-      </p>
-    </div>
+    <Page width="prose">
+      <PageHeader title={T.not_found_title()} lead={T.not_found_body()}>
+        <Button asChild>
+          <Link to="/$lang/learn" params={{ lang }}>
+            {T.nav_learn()}
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/$lang/search" params={{ lang }}>
+            {T.nav_search()}
+          </Link>
+        </Button>
+      </PageHeader>
+    </Page>
   )
 }
 
@@ -25,18 +28,18 @@ export function ErrorView({ error, reset }: ErrorComponentProps) {
   const T = useT()
   const lang = useLang()
   return (
-    <div className="page-narrow" role="alert">
-      <h1>{T.error_title()}</h1>
-      <p className="lead">{T.error_body()}</p>
-      <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button className="btn btn-primary" type="button" onClick={reset}>
-          {T.search_retry()}
-        </button>
-        <Link className="btn" to="/$lang" params={{ lang }}>
-          Stack Decoded
-        </Link>
-      </p>
-      {import.meta.env.DEV ? <pre style={{ whiteSpace: 'pre-wrap' }}>{String((error as Error)?.stack ?? error)}</pre> : null}
-    </div>
+    <Page width="prose">
+      <div role="alert">
+        <PageHeader title={T.error_title()} lead={T.error_body()}>
+          <Button onClick={reset}>{T.search_retry()}</Button>
+          <Button asChild variant="outline">
+            <Link to="/$lang" params={{ lang }}>
+              Stack Decoded
+            </Link>
+          </Button>
+        </PageHeader>
+        {import.meta.env.DEV ? <pre className="text-meta whitespace-pre-wrap">{String((error as Error)?.stack ?? error)}</pre> : null}
+      </div>
+    </Page>
   )
 }

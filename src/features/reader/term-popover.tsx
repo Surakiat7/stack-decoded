@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+import { ArrowRight } from 'lucide-react'
 import type { GlossaryEntry } from '~/lib/content/schema'
 import { loadGlossary } from '~/lib/content/registry'
 import { useLang, useT } from '~/lib/i18n'
@@ -55,13 +56,23 @@ export function TermPopover({ container }: { container: RefObject<HTMLElement | 
   if (!entry) return null
   const other = lang === 'th' ? 'en' : 'th'
   return (
-    <div ref={pop} className="term-pop" role="dialog" aria-label={entry.g[lang].term} tabIndex={-1} style={{ left: Math.max(16, entry.x), top: entry.y }}>
-      <b>{entry.g[lang].term}</b>
-      <span lang={other} style={{ opacity: 0.8, fontSize: '0.85em' }}>
+    <div
+      ref={pop}
+      role="dialog"
+      aria-label={entry.g[lang].term}
+      tabIndex={-1}
+      style={{ left: Math.max(16, entry.x), top: entry.y }}
+      className="fixed z-40 w-[min(22rem,calc(100vw-2rem))] rounded-xl border bg-popover p-4 text-[0.9375rem] leading-relaxed text-popover-foreground shadow-lg outline-none"
+    >
+      <p className="font-semibold">{entry.g[lang].term}</p>
+      <p lang={other} className="text-meta">
         {entry.g[other].term}
-      </span>
-      <p style={{ margin: '6px 0' }}>{entry.g[lang].def}</p>
-      <a href={entry.anchor.getAttribute('href') ?? '#'}>{T.nav_glossary()} →</a>
+      </p>
+      <p className="mt-2">{entry.g[lang].def}</p>
+      <a href={entry.anchor.getAttribute('href') ?? '#'} className="text-label mt-3 inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+        {T.nav_glossary()}
+        <ArrowRight aria-hidden className="size-4" />
+      </a>
     </div>
   )
 }

@@ -14,7 +14,6 @@
   "nav_close": "Close",
   "lang_switch_label": "Change language",
   "lang_current": "Current language: English",
-
   "home_eyebrow": "Try it first, read the theory after",
   "home_title": "One task. Two successful claims?",
   "home_lead": "May and Non both see task 42 as open. Both get 200 OK, yet the table can only hold one owner. Step through what actually happens in the database.",
@@ -22,6 +21,7 @@
   "home_start_rust": "Start Rust 101",
   "home_resume_title": "Pick up where you left off",
   "home_resume_cta": "Back to {step}",
+  "home_resume_go": "Continue",
   "home_paths_title": "Start from where your work is",
   "home_path_learn": "Follow a course",
   "home_path_learn_desc": "Pick a stack and level, see what you will build, then start lesson one.",
@@ -31,7 +31,6 @@
   "home_path_review_desc": "Comment on lines, make a call, then reveal the answer and the missing test.",
   "home_tracks_title": "Six courses, one shared project: Task Desk",
   "home_tracks_note": "Times are estimates and only count published lessons.",
-
   "learn_title": "Courses",
   "learn_lead": "Every course builds Task Desk, the same task tracker — from creating the first task to many people editing at once.",
   "learn_open_count": "{open} of {total} lessons published",
@@ -47,7 +46,6 @@
   "learn_start": "Start lesson {number}",
   "learn_needs_tools": "Needs local tools",
   "learn_browser_ok": "Browser is enough",
-
   "lesson_contents": "Contents",
   "lesson_objectives": "By the end you will",
   "lesson_sources": "References",
@@ -69,7 +67,6 @@
   "lesson_status_tried": "Tried",
   "lesson_status_passed": "Passed",
   "lesson_draft_notice": "This lesson is a draft. Content may be incomplete or examples not yet verified.",
-
   "code_copy": "Copy",
   "code_copied": "Copied",
   "code_copy_failed": "Couldn't copy. Select the text and press Ctrl+C or ⌘C.",
@@ -79,7 +76,6 @@
   "code_kind_concept": "Concept only",
   "code_file": "File",
   "code_scroll_hint": "Scroll the code box with arrow keys",
-
   "quiz_check": "Check answer",
   "quiz_choose_first": "Pick an answer first",
   "quiz_hint_1": "Show a hint",
@@ -92,16 +88,13 @@
   "quiz_practice_label": "Your turn",
   "quiz_review_label": "Recall",
   "quiz_why": "Why each option",
-
   "os_macos": "macOS",
   "os_windows": "Windows (PowerShell)",
   "os_linux": "Linux",
   "os_choose": "Choose your system",
-
   "callout_note": "Note",
   "callout_warn": "Watch out",
   "callout_sim": "Simulation",
-
   "lab_sim_badge": "Simulation",
   "lab_prev": "Previous",
   "lab_next": "Next",
@@ -117,7 +110,6 @@
   "lab_in_view": "In view",
   "lab_open_full": "Open full page",
   "lab_input": "Things you can change",
-
   "claim_title": "One task. Two successful claims?",
   "claim_lead": "May and Non both see task 42 as available. Predict who gets it, then step through the writes.",
   "claim_mode_old": "Check, then write",
@@ -130,7 +122,6 @@
   "claim_review_comment": "Review comment — “Both callers can pass the SELECT. Could we move the condition into the UPDATE and add a test with two competing claims?”",
   "claim_go_review": "Review this code",
   "claim_go_lesson": "Read PostgreSQL 10",
-
   "review_title": "AI code review practice",
   "review_lead": "Read the business rule, inspect the diff, comment on lines, and decide before you reveal the answer. Some changes deserve approval — don't assume AI code is always wrong.",
   "review_privacy": "Everything runs in your browser. No code or answers are sent anywhere.",
@@ -138,6 +129,7 @@
   "review_author_note": "Author's description (AI)",
   "review_diff": "Changes",
   "review_add_comment": "Comment on line {line}",
+  "review_click_line": "Click a line number to comment",
   "review_comment_placeholder": "Where → what breaks it → impact → how to prove it → proposal",
   "review_comment_save": "Save comment",
   "review_comment_remove": "Remove comment",
@@ -180,7 +172,6 @@
   "review_line_added": "added",
   "review_line_removed": "removed",
   "review_draft_saved": "Your draft is kept in this tab",
-
   "search_title": "Search",
   "search_label": "Search by question or error message",
   "search_placeholder": "e.g. E0382, borrow, context canceled",
@@ -194,10 +185,8 @@
   "search_kind_glossary": "Glossary",
   "search_kind_review": "Review case",
   "search_kind_lab": "Lab",
-
   "glossary_title": "Glossary",
   "glossary_lead": "Terms you'll meet in real docs, with the Thai wording teammates use.",
-
   "saved_title": "Saved",
   "saved_lead": "Progress lives in this browser only. No account needed.",
   "saved_progress": "Progress",
@@ -208,10 +197,8 @@
   "saved_clear": "Clear everything",
   "saved_clear_confirm": "Press again to confirm",
   "storage_unavailable": "This browser blocks saving. You can keep learning, but progress disappears when the tab closes.",
-
   "lang_page_title": "เลือกภาษา · Choose a language",
   "lang_page_redirecting": "Taking you to your language…",
-
   "not_found_title": "Page not found",
   "not_found_body": "The link may have changed. Try searching or go back to the courses.",
   "error_title": "Something went wrong",

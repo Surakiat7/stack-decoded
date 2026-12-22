@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Link } from '@tanstack/react-router'
+import { ArrowLeftRight, ArrowRight, ChevronRight } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Label } from '@/components/ui/label'
+import { Segmented } from '~/components/segmented'
 import { t } from '~/lib/i18n'
 import type { LabProps } from '../registry'
-import { LabCode, LabControls, useFrameFocus, useStepper } from '../player'
-import { CODE, STEPS, claimModel, parseInput, type ClaimView, type Outcome } from './model'
+import { LabShell, useFrameFocus, useStepper } from '../player'
+import { CODE, STEPS, claimModel, parseInput, type ClaimView, type Mode, type Outcome } from './model'
 
 const BLUE = '#75BCFF'
 const DIM = '#67717b'
@@ -12,7 +17,7 @@ const GRAY = '#AAB3BF'
 const GREEN = '#8CDFBD'
 const AMBER = '#EFBF88'
 
-const outcomeColor = (o: Outcome) => (o === 'pending' ? DIM : o === 'wait' ? AMBER : o === 'ok' ? GREEN : o === 'conflict' ? AMBER : AMBER)
+const outcomeColor = (o: Outcome) => (o === 'pending' ? DIM : o === 'ok' ? GREEN : AMBER)
 
 export default function TaskClaimLab({ lang, full, search, onSearch, onInteract }: LabProps) {
   const T = t(lang)
@@ -28,15 +33,15 @@ export default function TaskClaimLab({ lang, full, search, onSearch, onInteract 
   }
   const stepper = useStepper(STEPS, input.step, (step) => set({ step }))
   const [frame, setFrame] = useFrameFocus(view.focusFrame)
-  const stepTitles = STEPS.map((s) => claimModel({ ...input, step: s }, lang).title)
+  const stepIndex = STEPS.indexOf(input.step)
 
-  // Keyboard: ←/→ step through when focus is inside the lab but not in a text field.
+  // ←/→ step through when focus is inside the lab but not in a control that uses arrows itself.
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const el = root.current
     if (!el) return
     const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement).closest('input, textarea, select, [role="tablist"], .stepbar')) return
+      if ((e.target as HTMLElement).closest('input, textarea, select, [role="radiogroup"], [role="group"], [role="tablist"]')) return
       if (e.key === 'ArrowRight') stepper.next()
       if (e.key === 'ArrowLeft') stepper.prev()
     }
@@ -44,132 +49,90 @@ export default function TaskClaimLab({ lang, full, search, onSearch, onInteract 
     return () => el.removeEventListener('keydown', onKey)
   })
 
-  const names = [lang === 'th' ? 'คำขอที่ส่งเข้ามา' : 'Incoming requests', lang === 'th' ? 'แถวในตาราง tasks' : 'The tasks row', lang === 'th' ? 'ผลของแต่ละคน' : 'Each outcome']
-
+  const th = lang === 'th'
   return (
-    <section ref={root} className={`lab${full ? ' lab-full' : ''}`} aria-labelledby="claim-title">
-      <div className="lab-inner">
-        <div className="lab-top">
-          <div>
-            <p className="lab-meta" style={{ margin: 0 }}>
-              POSTGRESQL / READ COMMITTED
-            </p>
-            {full ? (
-              <h1 id="claim-title" className="lab-title" style={{ fontSize: 'clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem)' }}>
-                {T.claim_title()}
-              </h1>
-            ) : (
-              <h3 id="claim-title" className="lab-title">
-                {T.claim_title()}
-              </h3>
-            )}
-            {full && <p style={{ color: '#b9bdc4', maxWidth: '62ch', margin: '6px 0 0' }}>{T.claim_lead()}</p>}
-          </div>
-          <span className="lab-badge">{T.lab_sim_badge()} · 2 connections</span>
-        </div>
-
-        <div className="lab-settings" role="group" aria-label={T.lab_input()}>
-          <div className="segment" role="group" aria-label="SQL">
-            <button type="button" aria-pressed={input.mode === 'old'} onClick={() => set({ mode: 'old' })}>
-              {T.claim_mode_old()}
-            </button>
-            <button type="button" aria-pressed={input.mode === 'safe'} onClick={() => set({ mode: 'safe' })}>
-              {T.claim_mode_safe()}
-            </button>
-          </div>
-          <button type="button" className="btn" onClick={() => set({ first: input.first === 'may' ? 'non' : 'may' })}>
-            {T.claim_first()}: {view.first.name} ⇄
-          </button>
-          <label>
-            <input type="checkbox" checked={input.rollback} onChange={(e) => set({ rollback: e.target.checked ? '1' : undefined })} />
-            {T.claim_rollback()}
-          </label>
-        </div>
-
-        <div className="frames">
-          {[0, 1, 2].map((k) => (
-            <figure key={k} className={`frame${frame === k ? ' current' : ''}`}>
-              <figcaption>
-                <span>
-                  <b>0{k + 1} / </b>
-                  {names[k]}
-                </span>
-                <button type="button" className="btn frame-toggle" aria-pressed={frame === k} onClick={() => setFrame(k)}>
-                  {frame === k ? T.lab_in_view() : T.lab_show_frame()}
-                </button>
-              </figcaption>
-              {k === 0 && <RequestsFrame v={view} label={view.captions[0]} lang={lang} step={STEPS.indexOf(input.step)} />}
-              {k === 1 && <RowFrame v={view} label={view.captions[1]} lang={lang} />}
-              {k === 2 && <OutcomeFrame v={view} label={view.captions[2]} />}
-              <p>{view.captions[k]}</p>
-            </figure>
-          ))}
-        </div>
-
-        <LabControls lang={lang} stepper={stepper} stepTitles={stepTitles} />
-
-        <div className="lab-under">
-          <section aria-live="polite">
-            <h3>{view.title}</h3>
-            <p>{view.why}</p>
-            <p className="hint">{view.hint}</p>
-          </section>
-          <LabCode
-            file="claim-task.sql"
-            kind={input.mode === 'safe' ? (lang === 'th' ? 'เงื่อนไขอยู่ในคำสั่งเดียว' : 'One conditional write') : lang === 'th' ? 'ตรวจแยกแล้วค่อยเขียน' : 'Separate check'}
-            lines={CODE[input.mode]}
-            active={view.activeLines}
-            output={`${view.first.name}: ${view.first.http}   ${view.second.name}: ${view.second.http}   assignee_id (committed) = ${view.committedOwner}`}
-          />
-        </div>
-
-        <details className="lab-extra">
-          <summary>{T.lab_table()}</summary>
-          <table className="lab-table">
-            <thead>
-              <tr>
-                <th scope="col">#</th>
-                <th scope="col">{view.first.name}</th>
-                <th scope="col">{view.second.name}</th>
-                <th scope="col">assignee_id</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.table.map((r, k) => (
-                <tr key={r.step} aria-current={r.step === input.step ? 'step' : undefined}>
-                  <td>{k + 1}</td>
-                  <td>{r.first}</td>
-                  <td>{r.second}</td>
-                  <td>{r.row}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="lab-meta">* {lang === 'th' ? 'ค่าที่ยังไม่ commit คนอื่นอ่านไม่เห็น' : 'uncommitted — invisible to other sessions'}</p>
-        </details>
-
-        <details className="lab-extra">
-          <summary>{T.claim_question()}</summary>
-          <p>{T.claim_answer()}</p>
-          <p style={{ color: '#c7cbd2' }}>{T.claim_review_comment()}</p>
-        </details>
-
-        <p className="lab-meta" style={{ marginTop: 14 }}>
-          {T.claim_note()}
-        </p>
-        <div className="lab-links">
-          <Link to="/$lang/review/$case" params={{ lang, case: 'postgres-check-then-write' }}>
-            {T.claim_go_review()} →
-          </Link>
-          <a href="https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED" target="_blank" rel="noopener">
-            PostgreSQL · Read Committed ↗
-          </a>
-          <a href="https://www.postgresql.org/docs/current/sql-update.html" target="_blank" rel="noopener">
-            UPDATE … RETURNING ↗
-          </a>
-        </div>
-      </div>
-    </section>
+    <div ref={root}>
+      <LabShell
+        id="claim"
+        lang={lang}
+        full={full}
+        title={T.claim_title()}
+        lead={full ? T.claim_lead() : undefined}
+        badge={`${T.lab_sim_badge()} · PostgreSQL Read Committed`}
+        settings={
+          <>
+            <Segmented<Mode>
+              label="SQL"
+              value={input.mode}
+              onChange={(mode) => set({ mode })}
+              options={[
+                { value: 'old', label: T.claim_mode_old() },
+                { value: 'safe', label: T.claim_mode_safe() },
+              ]}
+            />
+            <Button variant="outline" onClick={() => set({ first: input.first === 'may' ? 'non' : 'may' })}>
+              <ArrowLeftRight />
+              {T.claim_first()}: {view.first.name}
+            </Button>
+            <div className="flex min-h-11 items-center gap-3">
+              <Checkbox id="claim-rollback" checked={input.rollback} onCheckedChange={(c) => set({ rollback: c === true ? '1' : undefined })} />
+              <Label htmlFor="claim-rollback" className="cursor-pointer text-[0.9375rem] font-normal">
+                {T.claim_rollback()}
+              </Label>
+            </div>
+          </>
+        }
+        frames={[
+          { title: th ? 'คำขอที่ส่งเข้ามา' : 'Incoming requests', drawing: <RequestsFrame v={view} label={view.captions[0]} lang={lang} step={stepIndex} />, caption: view.captions[0] },
+          { title: th ? 'แถวในตาราง tasks' : 'The tasks row', drawing: <RowFrame v={view} label={view.captions[1]} lang={lang} />, caption: view.captions[1] },
+          { title: th ? 'ผลของแต่ละคน' : 'Each outcome', drawing: <OutcomeFrame v={view} label={view.captions[2]} />, caption: view.captions[2] },
+        ]}
+        frame={frame}
+        onFrame={setFrame}
+        stepper={stepper}
+        stepTitles={STEPS.map((s) => claimModel({ ...input, step: s }, lang).title)}
+        explain={{ title: view.title, why: view.why, hint: view.hint }}
+        code={{
+          file: 'claim-task.sql',
+          kind: input.mode === 'safe' ? (th ? 'เงื่อนไขอยู่ในคำสั่งเดียว' : 'One conditional write') : th ? 'ตรวจแยกแล้วค่อยเขียน' : 'Separate check',
+          lines: CODE[input.mode],
+          active: view.activeLines,
+          output: `${view.first.name}: ${view.first.http}   ${view.second.name}: ${view.second.http}   assignee_id (committed) = ${view.committedOwner}`,
+        }}
+        table={{
+          head: ['#', view.first.name, view.second.name, 'assignee_id'],
+          rows: view.table.map((r, k) => ({ key: r.step, current: r.step === input.step, cells: [String(k + 1), r.first, r.second, r.row] })),
+          footnote: `* ${th ? 'ค่าที่ยังไม่ commit คนอื่นอ่านไม่เห็น' : 'uncommitted — invisible to other sessions'}`,
+        }}
+        extra={
+          <details className="group border-t border-border pt-2">
+            <summary className="flex min-h-12 cursor-pointer items-center gap-2 font-medium">
+              <ChevronRight aria-hidden className="size-4 transition-transform group-open:rotate-90" />
+              {T.claim_question()}
+            </summary>
+            <div className="max-w-prose space-y-3 pb-2 text-subtle">
+              <p>{T.claim_answer()}</p>
+              <p className="rounded-lg border border-border bg-card px-4 py-3 text-[0.9375rem]">{T.claim_review_comment()}</p>
+            </div>
+          </details>
+        }
+        note={T.claim_note()}
+        links={[
+          {
+            href: 'review',
+            label: T.claim_go_review(),
+            internal: (
+              <Link to="/$lang/review/$case" params={{ lang, case: 'postgres-check-then-write' }} className="text-label inline-flex items-center gap-1 text-lab-blue underline-offset-4 hover:underline">
+                {T.claim_go_review()}
+                <ArrowRight aria-hidden className="size-4" />
+              </Link>
+            ),
+          },
+          { href: 'https://www.postgresql.org/docs/current/transaction-iso.html#XACT-READ-COMMITTED', label: 'PostgreSQL · Read Committed' },
+          { href: 'https://www.postgresql.org/docs/current/sql-update.html', label: 'UPDATE … RETURNING' },
+        ]}
+      />
+    </div>
   )
 }
 
@@ -192,7 +155,7 @@ function RequestsFrame({ v, label, lang, step }: { v: ClaimView; label: string; 
     const c = focus ? BLUE : DIM
     return (
       <g className="fade">
-        <rect x={x} y={y} width={226} height={89} rx={4} fill="#0b0d0f" stroke={c} />
+        <rect x={x} y={y} width={226} height={89} rx={6} fill="#0b0d0f" stroke={c} />
         <text x={x + 15} y={y + 24} className="tl" style={{ fill: focus ? BLUE : WHITE }}>
           {name}
         </text>
@@ -210,7 +173,7 @@ function RequestsFrame({ v, label, lang, step }: { v: ClaimView; label: string; 
     )
   }
   return (
-    <svg viewBox="0 0 370 220" role="img" aria-label={label}>
+    <svg viewBox="0 0 370 220" role="img" aria-label={label} className="lab-svg">
       {card(106, 22, v.second.name, v.second.userId, step === 3, v.second.status)}
       {card(37, 107, v.first.name, v.first.userId, step === 2, v.first.status)}
       <path d="M274 147h39v-25" stroke={BLUE} strokeWidth={1.4} fill="none" className="dash" />
@@ -222,9 +185,9 @@ function RequestsFrame({ v, label, lang, step }: { v: ClaimView; label: string; 
 function RowFrame({ v, label, lang }: { v: ClaimView; label: string; lang: 'th' | 'en' }) {
   const owner = v.pendingOwner ? `${v.pendingOwner}*` : v.committedOwner
   return (
-    <svg viewBox="0 0 370 220" role="img" aria-label={label}>
+    <svg viewBox="0 0 370 220" role="img" aria-label={label} className="lab-svg">
       <Grid />
-      <rect x={39} y={22} width={292} height={172} rx={9} fill="#090b0d" stroke="#6b737d" />
+      <rect x={39} y={22} width={292} height={172} rx={10} fill="#090b0d" stroke="#6b737d" />
       {[0, 1, 2].map((i) => (
         <circle key={i} cx={54 + 10 * i} cy={38} r={2.9} fill="#545d65" />
       ))}
@@ -241,7 +204,7 @@ function RowFrame({ v, label, lang }: { v: ClaimView; label: string; lang: 'th' 
       <text x={222} y={76} className="ts">
         assignee_id
       </text>
-      <rect x={49} y={87} width={271} height={40} rx={3} fill="#0f1721" stroke={v.rowLocked ? AMBER : '#3a546d'} className="fade" />
+      <rect x={49} y={87} width={271} height={40} rx={4} fill="#0f1721" stroke={v.rowLocked ? AMBER : '#3a546d'} className="fade" />
       <text x={56} y={113} className="t">
         42
       </text>
@@ -281,7 +244,7 @@ function OutcomeFrame({ v, label }: { v: ClaimView; label: string }) {
   const ca = outcomeColor(v.first.status)
   const cb = outcomeColor(v.second.status)
   return (
-    <svg viewBox="0 0 370 220" role="img" aria-label={label}>
+    <svg viewBox="0 0 370 220" role="img" aria-label={label} className="lab-svg">
       <path d="M185 78L106 133" stroke={ca} strokeWidth={1.5} fill="none" className="dash trace" key={`a${v.first.status}`} />
       <path d="M185 78L264 133" stroke={cb} strokeWidth={1.5} fill="none" className="dash trace" key={`b${v.second.status}`} />
       {node(185, 56, 33, BLUE, '#42')}

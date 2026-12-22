@@ -21,15 +21,21 @@ function LanguageGate() {
   }, [])
 
   return (
-    <main className="page-narrow" style={{ textAlign: 'center', paddingTop: '18vh' }}>
-      <div style={{ width: 44, margin: '0 auto 12px' }}>
-        <Logo />
-      </div>
-      <h1 style={{ fontSize: '1.5rem' }}>Stack Decoded</h1>
-      <p className="meta">{t('th').lang_page_redirecting()} · {t('en').lang_page_redirecting()}</p>
-      <nav aria-label="Language / ภาษา" style={{ display: 'flex', gap: 12, justifyContent: 'center', marginTop: 24 }}>
+    <main className="mx-auto flex min-h-[70vh] max-w-prose flex-col items-center justify-center px-4 text-center">
+      <Logo className="size-11" />
+      <h1 className="text-title mt-4">Stack Decoded</h1>
+      <p className="text-meta mt-2">
+        {t('th').lang_page_redirecting()} · {t('en').lang_page_redirecting()}
+      </p>
+      <nav aria-label="Language / ภาษา" className="mt-8 flex gap-3">
         {LANGS.map((l) => (
-          <a key={l} className="btn" href={`/${l}`} lang={l} hrefLang={l}>
+          <a
+            key={l}
+            href={`/${l}`}
+            lang={l}
+            hrefLang={l}
+            className="inline-flex h-11 items-center rounded-lg border border-input bg-card px-5 text-[0.9375rem] font-medium transition-colors hover:bg-muted"
+          >
             {LANG_NAME[l]}
           </a>
         ))}

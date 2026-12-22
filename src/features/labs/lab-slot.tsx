@@ -1,5 +1,6 @@
 import { Component, Suspense, type ReactNode } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
+import { LoaderCircle } from 'lucide-react'
 import { useHydrated } from '~/lib/hooks'
 import { useLang, useT } from '~/lib/i18n'
 import { progress } from '~/features/progress/store'
@@ -19,17 +20,27 @@ export function LabSlot({ labId, lessonKey, full = false }: { labId: string; les
   const Lab = LABS[labId]
   if (!Lab) return null
 
+  const box = full ? 'lab grid min-h-[60vh] place-items-center px-4 text-center' : 'lab my-8 grid min-h-72 place-items-center rounded-xl border border-border p-6 text-center max-md:-mx-4 max-md:rounded-none'
   const fallback = (
-    <div className={`lab${full ? ' lab-full' : ''}`}>
-      <div className="lab-fallback" role="status">
+    <div className={box}>
+      <p role="status" className="text-meta flex items-center gap-2">
+        <LoaderCircle aria-hidden className="size-4 animate-spin" />
         {T.lab_loading()}
-      </div>
+      </p>
     </div>
   )
   if (!hydrated) return fallback
 
   return (
-    <LabErrorBoundary fallback={<div className="lab"><div className="lab-fallback" role="alert">{T.lab_failed()}</div></div>}>
+    <LabErrorBoundary
+      fallback={
+        <div className={box}>
+          <p role="alert" className="text-meta">
+            {T.lab_failed()}
+          </p>
+        </div>
+      }
+    >
       <Suspense fallback={fallback}>
         <Lab
           lang={lang}

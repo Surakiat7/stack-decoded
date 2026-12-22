@@ -1,7 +1,8 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { Page, PageHeader } from '~/components/layout'
+import { TrackToc } from '~/components/track-toc'
 import { isLang, t, useT } from '~/lib/i18n'
 import { seo } from '~/lib/seo'
-import { TrackToc } from '~/components/track-toc'
 
 export const Route = createFileRoute('/$lang/learn/')({
   head: ({ params }) => {
@@ -15,11 +16,9 @@ export const Route = createFileRoute('/$lang/learn/')({
 function Learn() {
   const T = useT()
   return (
-    <div className="page">
-      <h1>{T.learn_title()}</h1>
-      <p className="lead">{T.learn_lead()}</p>
-      <p className="meta">{T.home_tracks_note()}</p>
+    <Page>
+      <PageHeader title={T.learn_title()} lead={T.learn_lead()} meta={T.home_tracks_note()} />
       <TrackToc />
-    </div>
+    </Page>
   )
 }

@@ -1,6 +1,6 @@
-import { Link, createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { LabSlot } from '~/features/labs/lab-slot'
-import { isLang, t, useLang, useT } from '~/lib/i18n'
+import { isLang, t, useT } from '~/lib/i18n'
 import { seo } from '~/lib/seo'
 
 export const Route = createFileRoute('/$lang/lab/task-claim')({
@@ -19,24 +19,16 @@ export const Route = createFileRoute('/$lang/lab/task-claim')({
 
 function ClaimLabPage() {
   const T = useT()
-  const lang = useLang()
   return (
     <>
       {/* Readable without JavaScript: the question and what to try. */}
       <noscript>
-        <div className="page-narrow">
-          <h1>{T.claim_title()}</h1>
-          <p className="lead">{T.claim_lead()}</p>
+        <div className="mx-auto max-w-prose px-4 py-10">
+          <h1 className="text-display">{T.claim_title()}</h1>
+          <p className="text-lead mt-4">{T.claim_lead()}</p>
         </div>
       </noscript>
       <LabSlot labId="task-claim" full />
-      <div className="page-narrow" style={{ paddingTop: 24 }}>
-        <p>
-          <Link to="/$lang/review/$case" params={{ lang, case: 'postgres-check-then-write' }}>
-            {T.claim_go_review()} →
-          </Link>
-        </p>
-      </div>
     </>
   )
 }

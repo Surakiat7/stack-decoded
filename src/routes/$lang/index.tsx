@@ -1,8 +1,11 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { ArrowRight, History } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Page, Section } from '~/components/layout'
+import { TrackToc } from '~/components/track-toc'
 import { LabSlot } from '~/features/labs/lab-slot'
 import { useProgress } from '~/features/progress/store'
 import { findLessonByKey, published } from '~/lib/content/registry'
-import { TrackToc } from '~/components/track-toc'
 import { isLang, pick, t, useLang, useT } from '~/lib/i18n'
 import { seo } from '~/lib/seo'
 
@@ -14,51 +17,61 @@ export const Route = createFileRoute('/$lang/')({
   component: Home,
 })
 
+const rowLink =
+  'group grid gap-x-8 gap-y-1 py-5 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] sm:items-baseline sm:px-2'
+
 function Home() {
   const T = useT()
   const lang = useLang()
+  const paths = [
+    { to: '/$lang/learn' as const, title: T.home_path_learn(), desc: T.home_path_learn_desc() },
+    { to: '/$lang/search' as const, title: T.home_path_stuck(), desc: T.home_path_stuck_desc() },
+    { to: '/$lang/review' as const, title: T.home_path_review(), desc: T.home_path_review_desc() },
+  ]
   return (
-    <div className="page">
+    <Page>
       <Resume />
-      <section className="hero" aria-labelledby="home-title">
-        <div className="hero-text">
-          <p className="eyebrow">{T.home_eyebrow()}</p>
-          <h1 id="home-title">{T.home_title()}</h1>
-          <p className="lead">{T.home_lead()}</p>
-          <div className="hero-actions">
-            <Link className="btn btn-primary" to="/$lang/lab/task-claim" params={{ lang }}>
+      <section aria-labelledby="home-title" className="max-w-prose">
+        <h1 id="home-title" className="text-display">
+          {T.home_title()}
+        </h1>
+        <p className="text-lead mt-4">{T.home_lead()}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <Link to="/$lang/lab/task-claim" params={{ lang }}>
               {T.home_open_lab()}
+              <ArrowRight />
             </Link>
-            <Link className="btn" to="/$lang/learn/$track" params={{ lang, track: 'rust' }}>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/$lang/learn/$track" params={{ lang, track: 'rust' }}>
               {T.home_start_rust()}
             </Link>
-          </div>
+          </Button>
         </div>
-        {/* The lab itself is the hero image: it can be stepped through right here. */}
-        <LabSlot labId="task-claim" />
       </section>
 
-      <nav className="paths" aria-label={T.home_paths_title()}>
-        <Link to="/$lang/learn" params={{ lang }}>
-          <h3>{T.home_path_learn()}</h3>
-          <p>{T.home_path_learn_desc()}</p>
-        </Link>
-        <Link to="/$lang/search" params={{ lang }}>
-          <h3>{T.home_path_stuck()}</h3>
-          <p>{T.home_path_stuck_desc()}</p>
-        </Link>
-        <Link to="/$lang/review" params={{ lang }}>
-          <h3>{T.home_path_review()}</h3>
-          <p>{T.home_path_review_desc()}</p>
-        </Link>
-      </nav>
+      {/* The lab itself is the hero image: it can be stepped through right here. */}
+      <LabSlot labId="task-claim" />
 
-      <section style={{ marginTop: 56 }} aria-labelledby="tracks-title">
-        <h2 id="tracks-title">{T.home_tracks_title()}</h2>
-        <p className="meta">{T.home_tracks_note()}</p>
+      <Section id="paths" title={T.home_paths_title()}>
+        <ul className="border-t border-input">
+          {paths.map((p) => (
+            <li key={p.to} className="border-b">
+              <Link to={p.to} params={{ lang }} className={rowLink}>
+                <span className="text-heading group-hover:underline group-hover:underline-offset-4">{p.title}</span>
+                <span className="text-subtle">{p.desc}</span>
+                <ArrowRight aria-hidden className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Section id="tracks" title={T.home_tracks_title()} description={T.home_tracks_note()}>
         <TrackToc />
-      </section>
-    </div>
+      </Section>
+    </Page>
   )
 }
 
@@ -72,13 +85,21 @@ function Resume() {
   if (!lesson || !published.includes(lesson)) return null
   const step = lesson.steps.find((s) => s.id === p.last!.step)
   return (
-    <aside className="resume" aria-label={T.home_resume_title()}>
-      <p className="meta" style={{ margin: 0 }}>
-        {T.home_resume_title()}
-      </p>
-      <Link to="/$lang/learn/$track/$lesson" params={{ lang, track: lesson.track, lesson: lesson.id }} hash={p.last.step}>
-        {T.home_resume_cta({ step: `${pick(lesson.title, lang)}${step ? ` · ${pick(step.title, lang)}` : ''}` })}
-      </Link>
+    <aside aria-label={T.home_resume_title()} className="mb-10 flex max-w-prose flex-wrap items-center gap-4 rounded-xl border bg-card p-4">
+      <History aria-hidden className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 flex-1">
+        <p className="text-meta">{T.home_resume_title()}</p>
+        <p className="truncate font-medium">
+          {pick(lesson.title, lang)}
+          {step && ` · ${pick(step.title, lang)}`}
+        </p>
+      </div>
+      <Button asChild variant="outline">
+        <Link to="/$lang/learn/$track/$lesson" params={{ lang, track: lesson.track, lesson: lesson.id }} hash={p.last.step}>
+          {T.home_resume_go()}
+          <ArrowRight />
+        </Link>
+      </Button>
     </aside>
   )
 }

@@ -14,7 +14,6 @@
   "nav_close": "ปิด",
   "lang_switch_label": "เปลี่ยนภาษา",
   "lang_current": "ภาษาปัจจุบัน: ไทย",
-
   "home_eyebrow": "ลองก่อน แล้วค่อยอ่านทฤษฎี",
   "home_title": "งานเดียว ทำไมสองคนกดรับสำเร็จ?",
   "home_lead": "เมย์กับนนท์เห็นงาน 42 ว่างพร้อมกัน ทั้งคู่ได้ 200 OK แต่ในตารางมีเจ้าของได้แค่คนเดียว ลองไล่ทีละขั้นว่าเกิดอะไรขึ้นในฐานข้อมูล",
@@ -22,6 +21,7 @@
   "home_start_rust": "เริ่ม Rust 101",
   "home_resume_title": "เรียนต่อจากเดิม",
   "home_resume_cta": "กลับไปที่ {step}",
+  "home_resume_go": "เรียนต่อ",
   "home_paths_title": "เริ่มจากจุดที่ตรงกับงานของคุณ",
   "home_path_learn": "เรียนเป็นเส้นทาง",
   "home_path_learn_desc": "เลือกภาษาและระดับ ดูว่าจะได้สร้างอะไร แล้วเริ่มบทแรก",
@@ -31,7 +31,6 @@
   "home_path_review_desc": "คอมเมนต์รายบรรทัด ตัดสินใจ แล้วค่อยเปิดเฉลยกับเทสต์ที่ขาด",
   "home_tracks_title": "หกวิชา หนึ่งโปรเจกต์ร่วม: Task Desk",
   "home_tracks_note": "เวลาเป็นค่าประมาณ รวมเฉพาะบทที่เปิดแล้ว",
-
   "learn_title": "หลักสูตร",
   "learn_lead": "ทุกวิชาใช้ Task Desk ระบบจัดการงานเดียวกัน ตั้งแต่สร้างงานชิ้นแรกไปจนถึงหลายคนแก้งานพร้อมกัน",
   "learn_open_count": "เปิดแล้ว {open} จาก {total} บท",
@@ -47,7 +46,6 @@
   "learn_start": "เริ่มบท {number}",
   "learn_needs_tools": "ต้องติดตั้งเครื่องมือในเครื่อง",
   "learn_browser_ok": "ใช้แค่เบราว์เซอร์ได้",
-
   "lesson_contents": "สารบัญ",
   "lesson_objectives": "หลังจบบทนี้คุณจะ",
   "lesson_sources": "แหล่งอ้างอิง",
@@ -69,7 +67,6 @@
   "lesson_status_tried": "ทดลองแล้ว",
   "lesson_status_passed": "ผ่านโจทย์",
   "lesson_draft_notice": "บทนี้ยังเป็นฉบับร่าง เนื้อหาอาจยังไม่ครบหรือยังไม่ได้ตรวจตัวอย่าง",
-
   "code_copy": "คัดลอก",
   "code_copied": "คัดลอกแล้ว",
   "code_copy_failed": "คัดลอกไม่สำเร็จ เลือกข้อความแล้วกด Ctrl+C หรือ ⌘C",
@@ -79,7 +76,6 @@
   "code_kind_concept": "แนวคิดเท่านั้น",
   "code_file": "ไฟล์",
   "code_scroll_hint": "เลื่อนในกล่องโค้ดได้ด้วยแป้นลูกศร",
-
   "quiz_check": "ส่งคำตอบ",
   "quiz_choose_first": "เลือกคำตอบก่อน",
   "quiz_hint_1": "ขอคำใบ้",
@@ -92,16 +88,13 @@
   "quiz_practice_label": "ลองทำเอง",
   "quiz_review_label": "ทบทวน",
   "quiz_why": "เหตุผลของแต่ละตัวเลือก",
-
   "os_macos": "macOS",
   "os_windows": "Windows (PowerShell)",
   "os_linux": "Linux",
   "os_choose": "เลือกระบบของคุณ",
-
   "callout_note": "หมายเหตุ",
   "callout_warn": "ระวัง",
   "callout_sim": "แบบจำลอง",
-
   "lab_sim_badge": "แบบจำลอง",
   "lab_prev": "ย้อนกลับ",
   "lab_next": "ถัดไป",
@@ -117,7 +110,6 @@
   "lab_in_view": "กำลังดู",
   "lab_open_full": "เปิดเต็มหน้า",
   "lab_input": "เงื่อนไขที่เปลี่ยนได้",
-
   "claim_title": "งานเดียว ทำไมสองคนกดรับสำเร็จ?",
   "claim_lead": "เมย์กับนนท์เห็นงาน 42 ว่างอยู่ ลองทายว่าใครจะได้งาน แล้วไล่ดูทีละขั้น",
   "claim_mode_old": "ตรวจแล้วค่อยเขียน",
@@ -130,7 +122,6 @@
   "claim_review_comment": "คอมเมนต์รีวิว — “ตรงนี้ทั้งคู่ผ่าน SELECT ได้ ช่วยย้ายเงื่อนไขไปไว้ใน UPDATE แล้วเพิ่มเทสต์ที่กดรับพร้อมกันสองคนได้ไหมครับ?”",
   "claim_go_review": "ฝึกรีวิวโค้ดนี้",
   "claim_go_lesson": "อ่านบท PostgreSQL 10",
-
   "review_title": "ห้องฝึกรีวิวโค้ดจาก AI",
   "review_lead": "อ่านกฎธุรกิจ ดู diff คอมเมนต์รายบรรทัด แล้วตัดสินใจก่อนเปิดเฉลย บางโจทย์ควรอนุมัติ อย่าเดาว่าโค้ด AI ต้องผิดเสมอ",
   "review_privacy": "ทุกอย่างทำงานในเบราว์เซอร์ ไม่ส่งโค้ดหรือคำตอบไปบริการภายนอก",
@@ -138,6 +129,7 @@
   "review_author_note": "คำอธิบายจากผู้เสนอ (AI)",
   "review_diff": "การเปลี่ยนแปลง",
   "review_add_comment": "คอมเมนต์บรรทัด {line}",
+  "review_click_line": "กดเลขบรรทัดเพื่อคอมเมนต์",
   "review_comment_placeholder": "ตำแหน่ง → เงื่อนไขที่ทำให้พัง → ผลกระทบ → วิธีพิสูจน์ → ข้อเสนอ",
   "review_comment_save": "บันทึกคอมเมนต์",
   "review_comment_remove": "ลบคอมเมนต์",
@@ -180,7 +172,6 @@
   "review_line_added": "เพิ่ม",
   "review_line_removed": "ลบ",
   "review_draft_saved": "ร่างคำตอบเก็บไว้ในแท็บนี้",
-
   "search_title": "ค้นหา",
   "search_label": "ค้นด้วยคำถามหรือข้อความ error",
   "search_placeholder": "เช่น E0382, ยืมข้อมูล, context canceled",
@@ -194,10 +185,8 @@
   "search_kind_glossary": "คำศัพท์",
   "search_kind_review": "โจทย์รีวิว",
   "search_kind_lab": "ห้องทดลอง",
-
   "glossary_title": "คำศัพท์",
   "glossary_lead": "ศัพท์ที่เจอในเอกสารจริง พร้อมคำอังกฤษที่ต้องใช้ค้นต่อ",
-
   "saved_title": "ที่บันทึกไว้",
   "saved_lead": "ความคืบหน้าเก็บในเบราว์เซอร์นี้เท่านั้น ไม่ต้องสมัครบัญชี",
   "saved_progress": "ความคืบหน้า",
@@ -208,10 +197,8 @@
   "saved_clear": "ล้างข้อมูลทั้งหมด",
   "saved_clear_confirm": "กดอีกครั้งเพื่อยืนยันการล้าง",
   "storage_unavailable": "เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกข้อมูล เรียนต่อได้ตามปกติ แต่ความคืบหน้าจะหายเมื่อปิดแท็บ",
-
   "lang_page_title": "เลือกภาษา · Choose a language",
   "lang_page_redirecting": "กำลังพาไปยังภาษาที่คุณใช้…",
-
   "not_found_title": "ไม่พบหน้านี้",
   "not_found_body": "ลิงก์อาจเปลี่ยนไปแล้ว ลองค้นหาหรือกลับไปที่หลักสูตร",
   "error_title": "มีบางอย่างผิดพลาด",

@@ -1,14 +1,16 @@
 import { useMemo, useRef } from 'react'
-import { t } from '~/lib/i18n'
+import { Label } from '@/components/ui/label'
+import { NativeSelect } from '~/components/native-select'
+import { Segmented } from '~/components/segmented'
 import type { LabProps } from '../registry'
-import { LabCode, LabControls, useFrameFocus, useStepper } from '../player'
+import { LabShell, useFrameFocus, useStepper } from '../player'
 import type { SeqLab, SeqStep, Tone } from './types'
 
 const TONE: Record<Tone, string> = { idle: '#67717b', active: '#75BCFF', wait: '#EFBF88', ok: '#8CDFBD', err: '#FFB4A8', skip: '#3a3f46' }
 
 export function makeSequenceLab(lab: SeqLab) {
   return function SequenceLab({ lang, full, search, onSearch, onInteract }: LabProps) {
-    const T = t(lang)
+    const th = lang === 'th'
     const variant = lab.variants.some((v) => v.id === search.variant) ? String(search.variant) : lab.variants[0]!.id
     const input = lab.input?.options.some((o) => o.id === search.input) ? String(search.input) : (lab.input?.options[0]?.id ?? '')
     const steps = useMemo(() => lab.steps(variant, input), [variant, input])
@@ -21,7 +23,7 @@ export function makeSequenceLab(lab: SeqLab) {
         touched.current = true
         onInteract()
       }
-      // Switching variant or input keeps the step when its meaning exists in the new sequence.
+      // Switching variant keeps the step when its meaning exists in the new sequence.
       onSearch(next)
     }
     const stepper = useStepper(ids, current, (s) => set({ step: s }))
@@ -29,116 +31,54 @@ export function makeSequenceLab(lab: SeqLab) {
     const v = lab.variants.find((x) => x.id === variant)!
 
     return (
-      <section className={`lab${full ? ' lab-full' : ''}`} aria-labelledby={`${lab.id}-title`}>
-        <div className="lab-inner">
-          <div className="lab-top">
-            <h3 id={`${lab.id}-title`} className="lab-title">
-              {lab.title[lang]}
-            </h3>
-            <span className="lab-badge">{lab.badge[lang]}</span>
-          </div>
-          <div className="lab-settings" role="group" aria-label={T.lab_input()}>
+      <LabShell
+        id={lab.id}
+        lang={lang}
+        full={full}
+        title={lab.title[lang]}
+        badge={lab.badge[lang]}
+        settings={
+          <>
             {lab.variants.length > 1 && (
-              <div className="segment" role="group" aria-label={v.file}>
-                {lab.variants.map((x) => (
-                  <button key={x.id} type="button" aria-pressed={x.id === variant} onClick={() => set({ variant: x.id })}>
-                    {x.label[lang]}
-                  </button>
-                ))}
-              </div>
+              <Segmented label={v.file} value={variant} onChange={(id) => set({ variant: id })} options={lab.variants.map((x) => ({ value: x.id, label: x.label[lang] }))} />
             )}
             {lab.input && (
-              <label>
-                {lab.input.label[lang]}
-                <select
-                  value={input}
-                  onChange={(e) => set({ input: e.target.value, step: ids[0] })}
-                  style={{ font: 'inherit', background: '#0d0f12', color: '#EDEFF2', border: '1px solid #6b737d', borderRadius: 6, minHeight: 40, padding: '4px 8px', maxWidth: '100%' }}
-                >
+              <div className="flex items-center gap-3">
+                <Label htmlFor={`${lab.id}-input`} className="text-[0.9375rem] font-normal text-subtle">
+                  {lab.input.label[lang]}
+                </Label>
+                <NativeSelect id={`${lab.id}-input`} value={input} onChange={(e) => set({ input: e.target.value, step: ids[0] })} wrapperClassName="min-w-56">
                   {lab.input.options.map((o) => (
                     <option key={o.id} value={o.id}>
                       {o.label[lang]}
                     </option>
                   ))}
-                </select>
-              </label>
+                </NativeSelect>
+              </div>
             )}
-          </div>
-
-          <div className="frames frames-2">
-            <figure className={`frame${frame === 0 ? ' current' : ''}`}>
-              <figcaption>
-                <span>
-                  <b>01 / </b>
-                  {lang === 'th' ? 'เส้นทางการทำงาน' : 'Execution path'}
-                </span>
-                <button type="button" className="btn frame-toggle" aria-pressed={frame === 0} onClick={() => setFrame(0)}>
-                  {frame === 0 ? T.lab_in_view() : T.lab_show_frame()}
-                </button>
-              </figcaption>
-              <Graph lab={lab} step={step} lang={lang} />
-              <p>{nodeSummary(lab, step, lang)}</p>
-            </figure>
-            <figure className={`frame${frame === 1 ? ' current' : ''}`}>
-              <figcaption>
-                <span>
-                  <b>02 / </b>
-                  {lang === 'th' ? 'ข้อมูลก่อนและหลัง' : 'Data before and after'}
-                </span>
-                <button type="button" className="btn frame-toggle" aria-pressed={frame === 1} onClick={() => setFrame(1)}>
-                  {frame === 1 ? T.lab_in_view() : T.lab_show_frame()}
-                </button>
-              </figcaption>
-              <Layers step={step} lang={lang} />
-              <p>{step.layers.filter((l) => l.changed).map((l) => l.label[lang]).join(' · ') || (lang === 'th' ? 'ยังไม่มีอะไรเปลี่ยน' : 'Nothing changed yet')}</p>
-            </figure>
-          </div>
-
-          <LabControls lang={lang} stepper={stepper} stepTitles={steps.map((s) => s.title[lang])} />
-
-          <div className="lab-under">
-            <section aria-live="polite">
-              <h3>{step.title[lang]}</h3>
-              <p>{step.why[lang]}</p>
-            </section>
-            <LabCode file={v.file} kind={v.label[lang]} lines={v.code} active={step.activeLines} output={step.output} outputIsError={step.outputError} />
-          </div>
-
-          <details className="lab-extra">
-            <summary>{T.lab_table()}</summary>
-            <table className="lab-table">
-              <thead>
-                <tr>
-                  <th scope="col">#</th>
-                  <th scope="col">{lang === 'th' ? 'ขั้น' : 'Step'}</th>
-                  <th scope="col">{lang === 'th' ? 'ผลที่สังเกตได้' : 'Observable result'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {steps.map((s, i) => (
-                  <tr key={s.id} aria-current={s.id === current ? 'step' : undefined}>
-                    <td>{i + 1}</td>
-                    <td>{s.title[lang]}</td>
-                    <td>{s.output ?? '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </details>
-          <p className="lab-meta" style={{ marginTop: 14 }}>
-            {lab.note[lang]}
-          </p>
-          {lab.links && (
-            <div className="lab-links">
-              {lab.links.map((l) => (
-                <a key={l.href} href={l.href} target="_blank" rel="noopener">
-                  {l.label[lang]} ↗
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+          </>
+        }
+        frames={[
+          { title: th ? 'เส้นทางการทำงาน' : 'Execution path', drawing: <Graph lab={lab} step={step} lang={lang} />, caption: nodeSummary(lab, step, lang) || '—' },
+          {
+            title: th ? 'ข้อมูลก่อนและหลัง' : 'Data before and after',
+            drawing: <Layers step={step} lang={lang} />,
+            caption: step.layers.filter((l) => l.changed).map((l) => l.label[lang]).join(' · ') || (th ? 'ยังไม่มีอะไรเปลี่ยน' : 'Nothing changed yet'),
+          },
+        ]}
+        frame={frame}
+        onFrame={setFrame}
+        stepper={stepper}
+        stepTitles={steps.map((s) => s.title[lang])}
+        explain={{ title: step.title[lang], why: step.why[lang] }}
+        code={{ file: v.file, kind: v.label[lang], lines: v.code, active: step.activeLines, output: step.output, outputIsError: step.outputError }}
+        table={{
+          head: ['#', th ? 'ขั้น' : 'Step', th ? 'ผลที่สังเกตได้' : 'Observable result'],
+          rows: steps.map((s, i) => ({ key: s.id, current: s.id === current, cells: [String(i + 1), s.title[lang], s.output ?? '—'] })),
+        }}
+        note={lab.note[lang]}
+        links={lab.links?.map((l) => ({ href: l.href, label: l.label[lang] }))}
+      />
     )
   }
 }
@@ -160,7 +100,7 @@ function Graph({ lab, step, lang }: { lab: SeqLab; step: SeqStep; lang: 'th' | '
   const y = 86
   const idx = (id: string) => lab.nodes.findIndex((nd) => nd.id === id)
   return (
-    <svg viewBox={`0 0 ${W} 200`} role="img" aria-label={nodeSummary(lab, step, lang)}>
+    <svg viewBox={`0 0 ${W} 200`} role="img" aria-label={nodeSummary(lab, step, lang) || lab.title[lang]} className="lab-svg">
       <defs>
         <pattern id={`${lab.id}-grid`} width="24" height="24" patternUnits="userSpaceOnUse">
           <path d="M24 0H0V24" fill="none" stroke="#1f2428" strokeWidth="1" />
@@ -182,7 +122,6 @@ function Graph({ lab, step, lang }: { lab: SeqLab; step: SeqStep; lang: 'th' | '
           })()}
           stroke="#75BCFF"
           strokeWidth={2}
-          markerEnd=""
         />
       )}
       {lab.nodes.map((nd, i) => {
@@ -212,15 +151,14 @@ function Graph({ lab, step, lang }: { lab: SeqLab; step: SeqStep; lang: 'th' | '
 /** Stacked layers (like overlapping artboards): each is the same data at a different stage. */
 function Layers({ step, lang }: { step: SeqStep; lang: 'th' | 'en' }) {
   const rows = step.layers
-  const h = 200
   return (
-    <svg viewBox={`0 0 400 ${h}`} role="img" aria-label={rows.map((r) => `${r.label[lang]}: ${r.value}`).join('; ')}>
+    <svg viewBox="0 0 400 200" role="img" aria-label={rows.map((r) => `${r.label[lang]}: ${r.value}`).join('; ')} className="lab-svg">
       {rows.map((r, i) => {
         const yy = 16 + i * (170 / Math.max(rows.length, 1))
         const xx = 16 + i * 14
         return (
           <g key={i} className="fade">
-            <rect x={xx} y={yy} width={340} height={44} rx={4} fill="#0b0d0f" stroke={r.changed ? '#75BCFF' : '#67717b'} />
+            <rect x={xx} y={yy} width={340} height={44} rx={6} fill="#0b0d0f" stroke={r.changed ? '#75BCFF' : '#67717b'} />
             <text x={xx + 12} y={yy + 17} className="ts">
               {r.label[lang]}
             </text>

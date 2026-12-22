@@ -5,12 +5,12 @@ test('switching TH → EN → TH keeps the lesson, the lab step and the history'
   await page.waitForLoadState('networkidle')
   const lab = page.locator('#own-title')
   await expect(lab).toBeVisible()
-  await expect(page.getByRole('button', { name: 'ยืม (&)' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('radio', { name: 'ยืม (&)' })).toHaveAttribute('aria-checked', 'true')
 
   await page.getByRole('group', { name: 'เปลี่ยนภาษา' }).getByRole('link', { name: /English/ }).click()
   await expect(page).toHaveURL(/\/en\/learn\/rust\/ownership\?scenario=borrow&step=assign/)
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
-  await expect(page.getByRole('button', { name: 'Borrow (&)' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('radio', { name: 'Borrow (&)' })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByRole('heading', { name: 'task_title borrows title' })).toBeVisible()
 
   await page.getByRole('group', { name: 'Change language' }).getByRole('link', { name: /ภาษาไทย/ }).click()
@@ -22,7 +22,7 @@ test('switching TH → EN → TH keeps the lesson, the lab step and the history'
 test('the claim lab: guarded write gives one winner; rollback lets the second win', async ({ page }) => {
   await page.goto('/en/lab/task-claim')
   await page.waitForLoadState('networkidle')
-  await page.getByRole('button', { name: 'Guard the write' }).click()
+  await page.getByRole('radio', { name: 'Guard the write' }).click()
   for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Read it back: May owns the task' })).toBeVisible()
   await expect(page.locator('.lab-output')).toContainText('Non: 409')
@@ -41,7 +41,7 @@ test('the claim lab: switching approach while the second request waits keeps the
   await page.goto('/th/lab/task-claim?mode=old&step=lock')
   await page.waitForLoadState('networkidle')
   await expect(page.locator('.lab-count')).toContainText('03')
-  await page.getByRole('button', { name: 'ตรวจตอนเขียน' }).click()
+  await page.getByRole('radio', { name: 'ตรวจตอนเขียน' }).click()
   await expect(page.locator('.lab-count')).toContainText('03')
   await expect(page).toHaveURL(/mode=safe/)
 })
@@ -68,21 +68,21 @@ test('a quiz only counts as passed after a correct answer, and progress survives
   await page.goto('/en/learn/rust/ownership#challenge')
   await page.waitForLoadState('networkidle')
   const quiz = page.locator('#challenge .quiz')
-  await expect(page.locator('.lesson-tools .status-dots')).not.toContainText('Passed')
+  await expect(page.locator('.lesson-tools')).not.toContainText('Passed')
 
   await quiz.getByLabel(/title\.clone\(\)/).check()
   await quiz.getByRole('button', { name: 'Check answer' }).click()
   await expect(quiz.locator('.verdict')).toHaveText(/Not quite/)
-  await expect(page.locator('.lesson-tools .status-dots')).not.toContainText('Passed')
+  await expect(page.locator('.lesson-tools')).not.toContainText('Passed')
 
   await quiz.getByRole('button', { name: 'Try again' }).click()
   await quiz.getByLabel(/fn save\(title: &str\)/).check()
   await quiz.getByRole('button', { name: 'Check answer' }).click()
   await expect(quiz.locator('.verdict')).toHaveText(/Correct/)
-  await expect(page.locator('.lesson-tools .status-dots')).toContainText('Passed')
+  await expect(page.locator('.lesson-tools')).toContainText('Passed')
 
   await page.goto('/th/learn/rust/ownership')
-  await expect(page.locator('.lesson-tools .status-dots')).toContainText('ผ่านโจทย์')
+  await expect(page.locator('.lesson-tools')).toContainText('ผ่านโจทย์')
 })
 
 test('blocked storage: the lesson still works and says progress will not be kept', async ({ browser }) => {

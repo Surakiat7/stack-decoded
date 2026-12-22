@@ -72,3 +72,29 @@ visual-lab reference and the Conceptzilla syllabus pattern, then checked on
 mobile and desktop and revised from screenshots. A second draft (for example,
 code and visual side by side, with prose in a narrow column) remains open in
 [`coverage.md`](coverage.md).
+
+## Second pass: one design system (2026-12-22)
+
+Feedback: the UI was inconsistent. The site moved to Tailwind CSS v4 and
+shadcn/ui (Radix) with one token set and one size scale, written down in
+[`../DESIGN.md`](../DESIGN.md). The Impeccable skill is not installed on this
+machine; its published rules (`craft-floor`, `layout`, `typeset`, `polish` from
+github.com/pbakaus/impeccable) were read and applied by hand.
+
+Fixed against the craft floor:
+
+| Rule | Before | After |
+|---|---|---|
+| No eyebrow above headings | “ลองก่อน แล้วค่อยอ่านทฤษฎี”, “RUST 101 · 05” kickers | removed; breadcrumbs as a `nav` |
+| No one-sided colour bars | callouts, resume, hints, TOC, review comments | full border + tint + leading icon; TOC uses a tinted pill |
+| Real icons, not glyphs | ☆ ★ ☰ « ✓ ✗ ⇄ ↗ → | lucide-react, one stroke weight |
+| Monospace only for code/data | meta and eyebrow text in mono | sans `text-meta`; mono kept for code, line numbers, step counters |
+| Section numbers only when order matters | 01–06 on the course list | removed there; kept for lesson steps and lab steps |
+| No nested cards | code box inside the quiz card | tinted, borderless code inside quizzes |
+| One elevation per surface | shadows on bordered controls | border only; shadow only on overlays |
+
+Scale applied everywhere: 44px controls (buttons, toggles, selects, inputs),
+8px control radius, 14px surface radius, 4px spacing steps, more space above
+headings than below, prose at 68ch. Every lab now renders through one
+`LabShell`, so the three lab types share header, settings row, frames,
+controls, explanation-and-code layout and the text table.

@@ -1,13 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, createFileRoute, notFound } from '@tanstack/react-router'
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, Check, CircleCheck, Clock, ExternalLink, ListTree, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { useLazySheet } from '~/components/use-lazy-sheet'
+import { Breadcrumbs } from '~/components/layout'
+import { Segmented } from '~/components/segmented'
+import { StatusBadges } from '~/components/status-badges'
 import { Blocks } from '~/features/reader/blocks'
 import { TermPopover } from '~/features/reader/term-popover'
 import { progress, useProgress } from '~/features/progress/store'
-import { findLesson, lessonKey, loadLesson, neighbours } from '~/lib/content/registry'
+import { findLesson, lessonKey, loadLesson, neighbours, trackById } from '~/lib/content/registry'
 import type { LessonDoc } from '~/lib/content/types'
 import { isLang, pick, useLang, useT } from '~/lib/i18n'
 import { useHydrated } from '~/lib/hooks'
 import { seo } from '~/lib/seo'
+import { cn } from '@/lib/utils'
 
 export const Route = createFileRoute('/$lang/learn/$track/$lesson')({
   // Lab state (scenario, step, mode…) lives in the query; anything malformed falls back inside the lab.
@@ -40,6 +47,7 @@ function LessonPage() {
   const lang = useLang()
   const key = lessonKey(doc)
   const meta = findLesson(doc.track, doc.id)!
+  const track = trackById(doc.track)!
   const { prev, next } = neighbours(doc.track, doc.id)
   const hydrated = useHydrated()
   const p = useProgress()
@@ -47,8 +55,7 @@ function LessonPage() {
   const [active, setActive] = useState(doc.steps[0]?.id ?? '')
   const [mode, setMode] = useState<Mode>('deep')
   const [collapsed, setCollapsed] = useState(false)
-  const [drawer, setDrawer] = useState(false)
-  const drawerBtn = useRef<HTMLButtonElement>(null)
+  const drawer = useLazySheet({ side: 'left', title: T.lesson_contents() })
   const mainRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -102,87 +109,113 @@ function LessonPage() {
     }
   }
 
-  const toc = (onNavigate?: () => void, collapsible = false) => (
-    <nav className="toc" aria-label={T.lesson_contents()}>
-      <div className="toc-head">
-        {!(collapsible && collapsed) && (
-          <p className="meta" style={{ margin: 0 }}>
-            {T.lesson_contents()}
-          </p>
-        )}
-        {collapsible && (
-          <button type="button" className="btn btn-quiet" aria-expanded={!collapsed} aria-label={T.lesson_contents()} onClick={() => setCollapsed((c) => !c)}>
-            <span aria-hidden="true">{collapsed ? '☰' : '«'}</span>
-          </button>
-        )}
-      </div>
-      <div className="toc-body">
-        <ol>
-          {doc.steps.map((s, i) => {
-            const marked = p.bookmarks.some((b) => b.lesson === key && b.step === s.id)
-            return (
-              <li key={s.id}>
-                <a href={`#${s.id}`} aria-current={hydrated && active === s.id ? 'true' : undefined} onClick={onNavigate}>
-                  <span className="meta">{String(i + 1).padStart(2, '0')} </span>
-                  {s.title}
-                  {marked && <span className="bm"> ●</span>}
-                </a>
-              </li>
-            )
-          })}
-          <li>
-            <a href="#sources" onClick={onNavigate}>
-              {T.lesson_sources()}
+  const tocList = (onNavigate?: () => void) => (
+    <ol className="space-y-0.5">
+      {doc.steps.map((s, i) => {
+        const marked = p.bookmarks.some((b) => b.lesson === key && b.step === s.id)
+        const current = hydrated && active === s.id
+        return (
+          <li key={s.id}>
+            <a
+              href={`#${s.id}`}
+              aria-current={current ? 'true' : undefined}
+              onClick={onNavigate}
+              className={cn(
+                'flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] leading-snug text-subtle transition-colors hover:bg-muted hover:text-foreground',
+                current && 'bg-accent font-medium text-foreground',
+              )}
+            >
+              <span className="w-5 shrink-0 font-mono text-[0.8125rem] text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+              <span className="min-w-0 flex-1">{s.title}</span>
+              {marked && <BookmarkCheck aria-label={T.lesson_bookmarked()} className="size-4 shrink-0 text-primary" />}
             </a>
           </li>
-        </ol>
-      </div>
-    </nav>
+        )
+      })}
+      <li>
+        <a href="#sources" onClick={onNavigate} className="flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] text-subtle hover:bg-muted hover:text-foreground">
+          <span className="w-5 shrink-0" />
+          {T.lesson_sources()}
+        </a>
+      </li>
+    </ol>
   )
 
   return (
-    <div className={`reader${collapsed ? ' toc-collapsed' : ''} ${hydrated && mode === 'quick' ? 'mode-quick' : ''}`}>
-      <aside>{toc(undefined, true)}</aside>
+    <div
+      className={cn(
+        'mx-auto grid max-w-page gap-10 px-4 py-10 sm:px-6 lg:px-8 lg:py-14',
+        collapsed ? 'lg:grid-cols-[2.75rem_minmax(0,1fr)]' : 'lg:grid-cols-[15rem_minmax(0,1fr)]',
+        hydrated && mode === 'quick' && 'mode-quick',
+      )}
+    >
+      <aside className="hidden lg:block">
+        <nav aria-label={T.lesson_contents()} className="toc sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            {!collapsed && <p className="text-label px-3 text-muted-foreground">{T.lesson_contents()}</p>}
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-expanded={!collapsed}
+              aria-label={T.lesson_contents()}
+              title={T.lesson_contents()}
+              onClick={() => setCollapsed((c) => !c)}
+            >
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </Button>
+          </div>
+          {!collapsed && tocList()}
+        </nav>
+      </aside>
 
-      <article className="reader-main" ref={mainRef}>
-        <header className="lesson-head">
-          <p className="eyebrow">
-            <Link to="/$lang/learn/$track" params={{ lang, track: doc.track }}>
-              {doc.track.toUpperCase()} {meta.level}
-            </Link>{' '}
-            · {String(meta.number).padStart(2, '0')}
+      <article ref={mainRef} className="min-w-0">
+        <header className="max-w-prose">
+          <Breadcrumbs
+            label={T.nav_learn()}
+            items={[
+              { label: T.learn_title(), to: '/$lang/learn', params: { lang } },
+              { label: pick(track.name, lang), to: '/$lang/learn/$track', params: { lang, track: doc.track } },
+              { label: `${meta.level} · ${String(meta.number).padStart(2, '0')}` },
+            ]}
+          />
+          <h1 className="text-display">{doc.title}</h1>
+          <p className="text-lead mt-4">{doc.summary}</p>
+          <p className="text-meta mt-3 inline-flex items-center gap-1.5">
+            <Clock aria-hidden className="size-4" />
+            {T.lesson_reading_time({ reading: String(meta.minutes.reading), practice: String(meta.minutes.practice) })}
           </p>
-          <h1>{doc.title}</h1>
-          <p className="lead">{doc.summary}</p>
-          <p className="meta">{T.lesson_reading_time({ reading: String(meta.minutes.reading), practice: String(meta.minutes.practice) })}</p>
-          <div className="lesson-tools">
-            <button ref={drawerBtn} type="button" className="btn mobile-toc-btn" aria-expanded={drawer} onClick={() => setDrawer(true)}>
-              ☰ {T.lesson_contents()}
-            </button>
-            <div className="segment" role="group" aria-label={T.lesson_mode_label()}>
-              <button type="button" aria-pressed={hydrated ? mode === 'quick' : false} onClick={() => chooseMode('quick')}>
-                {T.lesson_mode_quick()}
-              </button>
-              <button type="button" aria-pressed={hydrated ? mode === 'deep' : true} onClick={() => chooseMode('deep')}>
-                {T.lesson_mode_deep()}
-              </button>
+          <div className="lesson-tools mt-6 flex flex-wrap items-center gap-3">
+            <Button variant="outline" className="mobile-toc-btn lg:hidden" {...drawer.triggerProps}>
+              <ListTree />
+              {T.lesson_contents()}
+            </Button>
+            {drawer.render(<nav aria-label={T.lesson_contents()}>{tocList(drawer.close)}</nav>)}
+            <Segmented<Mode>
+              label={T.lesson_mode_label()}
+              value={hydrated ? mode : 'deep'}
+              onChange={chooseMode}
+              options={[
+                { value: 'quick', label: T.lesson_mode_quick() },
+                { value: 'deep', label: T.lesson_mode_deep() },
+              ]}
+            />
+            {/* Empty in the prerendered page; filled from this browser after hydration. */}
+            <div aria-live="polite">
+              <StatusBadges st={status} />
             </div>
-            {/* Status chips stay empty in the prerendered page; filled from this browser after hydration. */}
-            <span className="status-dots" aria-live="polite">
-              {status?.read && <span className="on">✓ {T.lesson_status_read()}</span>}
-              {status?.tried && <span className="on">✓ {T.lesson_status_tried()}</span>}
-              {status?.passed && <span className="on">✓ {T.lesson_status_passed()}</span>}
-            </span>
           </div>
         </header>
 
-        <section className="objectives" aria-labelledby="obj-title">
-          <h2 id="obj-title" style={{ fontSize: '1rem' }}>
+        <section aria-labelledby="obj-title" className="mt-10 max-w-prose rounded-xl border bg-card p-5 sm:p-6">
+          <h2 id="obj-title" className="text-label text-muted-foreground">
             {T.lesson_objectives()}
           </h2>
-          <ul>
+          <ul className="mt-3 space-y-2">
             {doc.objectives.map((o) => (
-              <li key={o.id}>{o.text}</li>
+              <li key={o.id} className="flex gap-3">
+                <Check aria-hidden className="mt-1.5 size-4 shrink-0 text-primary" />
+                <span>{o.text}</span>
+              </li>
             ))}
           </ul>
         </section>
@@ -190,14 +223,23 @@ function LessonPage() {
         {doc.steps.map((s, i) => {
           const marked = p.bookmarks.some((b) => b.lesson === key && b.step === s.id)
           return (
-            <section key={s.id} id={s.id} className={`step${hydrated && active === s.id ? ' is-active' : ''}`} aria-labelledby={`${s.id}-h`}>
-              <div className="step-head">
-                <span className="step-num">{String(i + 1).padStart(2, '0')}</span>
-                <h2 id={`${s.id}-h`}>{s.title}</h2>
-                <button type="button" className="btn btn-quiet" aria-pressed={marked} onClick={() => progress.toggleBookmark(key, s.id)} title={marked ? T.lesson_bookmarked() : T.lesson_bookmark()}>
-                  <span aria-hidden="true">{marked ? '★' : '☆'}</span>
-                  <span className="sr-only">{marked ? T.lesson_bookmarked() : T.lesson_bookmark()}</span>
-                </button>
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="mt-16 scroll-mt-24 border-t pt-10">
+              <div className="mb-6 flex max-w-prose items-start gap-3">
+                <span className="mt-1.5 font-mono text-sm text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+                <h2 id={`${s.id}-h`} className="text-title flex-1">
+                  {s.title}
+                </h2>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-mt-1.5"
+                  aria-pressed={marked}
+                  aria-label={marked ? T.lesson_bookmarked() : T.lesson_bookmark()}
+                  title={marked ? T.lesson_bookmarked() : T.lesson_bookmark()}
+                  onClick={() => progress.toggleBookmark(key, s.id)}
+                >
+                  {marked ? <BookmarkCheck className="text-primary" /> : <Bookmark />}
+                </Button>
               </div>
               <Blocks blocks={s.blocks} ctx={{ lessonKey: key, stepId: s.id }} />
             </section>
@@ -206,94 +248,58 @@ function LessonPage() {
 
         <Sources doc={doc} />
 
-        <div className="lesson-foot">
-          <button type="button" className="btn btn-primary" aria-pressed={!!status?.read} onClick={() => progress.mark(key, 'read')}>
-            {status?.read ? `✓ ${T.lesson_marked_read()}` : T.lesson_mark_read()}
-          </button>
-          <span style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <footer className="mt-16 flex max-w-prose flex-wrap items-center justify-between gap-4 border-t border-input pt-8">
+          <Button variant={status?.read ? 'outline' : 'default'} aria-pressed={!!status?.read} onClick={() => progress.mark(key, 'read')}>
+            {status?.read ? <CircleCheck /> : <Check />}
+            {status?.read ? T.lesson_marked_read() : T.lesson_mark_read()}
+          </Button>
+          <div className="flex flex-wrap gap-3">
             {prev && (
-              <Link className="btn" to="/$lang/learn/$track/$lesson" params={{ lang, track: prev.track, lesson: prev.id }}>
-                ← {pick(prev.title, lang)}
-              </Link>
+              <Button asChild variant="outline">
+                <Link to="/$lang/learn/$track/$lesson" params={{ lang, track: prev.track, lesson: prev.id }}>
+                  <ArrowLeft />
+                  {pick(prev.title, lang)}
+                </Link>
+              </Button>
             )}
             {next && (
-              <Link className="btn" to="/$lang/learn/$track/$lesson" params={{ lang, track: next.track, lesson: next.id }}>
-                {pick(next.title, lang)} →
-              </Link>
+              <Button asChild variant="outline">
+                <Link to="/$lang/learn/$track/$lesson" params={{ lang, track: next.track, lesson: next.id }}>
+                  {pick(next.title, lang)}
+                  <ArrowRight />
+                </Link>
+              </Button>
             )}
-          </span>
-        </div>
+          </div>
+        </footer>
       </article>
-
-      {drawer && (
-        <TocDrawer
-          onClose={() => {
-            setDrawer(false)
-            drawerBtn.current?.focus()
-          }}
-        >
-          {toc(() => setDrawer(false))}
-        </TocDrawer>
-      )}
       <TermPopover container={mainRef} />
     </div>
-  )
-}
-
-/** Modal side panel: traps focus, closes on Escape or scrim click, returns focus to the opener. */
-function TocDrawer({ children, onClose }: { children: React.ReactNode; onClose: () => void }) {
-  const T = useT()
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = ref.current
-    el?.querySelector<HTMLElement>('a, button')?.focus()
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === 'Tab' && el) {
-        const f = [...el.querySelectorAll<HTMLElement>('a, button')]
-        const first = f[0]
-        const last = f.at(-1)
-        if (e.shiftKey && document.activeElement === first) {
-          e.preventDefault()
-          last?.focus()
-        } else if (!e.shiftKey && document.activeElement === last) {
-          e.preventDefault()
-          first?.focus()
-        }
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-  return (
-    <>
-      <div className="scrim" onClick={onClose} aria-hidden="true" />
-      <div ref={ref} className="toc-drawer" role="dialog" aria-modal="true" aria-label={T.lesson_contents()}>
-        <button type="button" className="btn" onClick={onClose} style={{ marginBottom: 12 }}>
-          {T.nav_close()}
-        </button>
-        {children}
-      </div>
-    </>
   )
 }
 
 function Sources({ doc }: { doc: LessonDoc }) {
   const T = useT()
   return (
-    <section id="sources" className="step sources" aria-labelledby="sources-h">
-      <h2 id="sources-h">{T.lesson_sources()}</h2>
-      <ol>
-        {doc.sources.map((s) => (
-          <li key={s.id} id={`src-${s.id}`}>
-            <a href={s.url} target="_blank" rel="noopener">
-              {s.title} · {s.section}
-            </a>
-            <span className="meta">
-              {s.publisher}
-              {s.version ? ` · ${s.version}` : ''} · {s.checkedAt ? T.lesson_checked({ date: s.checkedAt }) : T.lesson_unchecked()}
-            </span>
-            <span className="meta">{s.supports.join(' · ')}</span>
+    <section id="sources" aria-labelledby="sources-h" className="mt-16 max-w-prose scroll-mt-24 border-t pt-10">
+      <h2 id="sources-h" className="text-title mb-6">
+        {T.lesson_sources()}
+      </h2>
+      <ol className="space-y-4">
+        {doc.sources.map((s, i) => (
+          <li key={s.id} id={`src-${s.id}`} className="flex gap-3">
+            <span className="w-5 shrink-0 font-mono text-sm leading-7 text-muted-foreground">{i + 1}</span>
+            <div className="min-w-0">
+              <a href={s.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
+                {s.title} · {s.section}
+                <ExternalLink aria-hidden className="size-3.5" />
+              </a>
+              <p className="text-meta">
+                {s.publisher}
+                {s.version ? ` · ${s.version}` : ''} · {s.checkedAt ? T.lesson_checked({ date: s.checkedAt }) : T.lesson_unchecked()}
+              </p>
+              <p className="text-meta">{s.supports.join(' · ')}</p>
+            </div>
           </li>
         ))}
       </ol>

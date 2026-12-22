@@ -1,4 +1,7 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Page, PageHeader } from '~/components/layout'
 import { reviewIndex, trackById } from '~/lib/content/registry'
 import { isLang, pick, t, useLang, useT } from '~/lib/i18n'
 import { seo } from '~/lib/seo'
@@ -16,24 +19,35 @@ function ReviewIndex() {
   const T = useT()
   const lang = useLang()
   return (
-    <div className="page-narrow">
-      <h1>{T.review_title()}</h1>
-      <p className="lead">{T.review_lead()}</p>
-      <p className="meta">{T.review_privacy()}</p>
-      <h2 style={{ marginTop: 32 }}>{T.review_cases()}</h2>
-      <ol className="track-toc">
-        {reviewIndex.map((r, i) => (
-          <li key={r.id} style={{ gridTemplateColumns: '48px minmax(0, 1fr) auto' }}>
-            <span className="num">{String(i + 1).padStart(2, '0')}</span>
-            <h3>
-              <Link to="/$lang/review/$case" params={{ lang, case: r.id }}>
-                {pick(r.title, lang)}
-              </Link>
-            </h3>
-            <span className="meta">{pick(trackById(r.track)!.name, lang)}</span>
+    <Page>
+      <PageHeader
+        title={T.review_title()}
+        lead={T.review_lead()}
+        meta={
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck aria-hidden className="size-4" />
+            {T.review_privacy()}
+          </span>
+        }
+      />
+      <h2 className="text-title mb-6">{T.review_cases()}</h2>
+      <ul className="border-t border-input">
+        {reviewIndex.map((r) => (
+          <li key={r.id} className="border-b">
+            <Link
+              to="/$lang/review/$case"
+              params={{ lang, case: r.id }}
+              className="group grid gap-x-8 gap-y-2 py-5 transition-colors hover:bg-muted/60 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center sm:px-2"
+            >
+              <span className="text-heading group-hover:underline group-hover:underline-offset-4">{pick(r.title, lang)}</span>
+              <Badge variant="outline" className="w-fit rounded-full font-normal">
+                {pick(trackById(r.track)!.name, lang)}
+              </Badge>
+              <ArrowRight aria-hidden className="hidden size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 sm:block" />
+            </Link>
           </li>
         ))}
-      </ol>
-    </div>
+      </ul>
+    </Page>
   )
 }

@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 
 /**
  * Every public page in both languages, from the validated content manifest
@@ -45,5 +46,6 @@ export default defineConfig({
       pages: staticPages(),
     }),
     viteReact(),
+    tailwindcss(),
   ],
 })
